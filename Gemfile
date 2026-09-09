@@ -6,7 +6,6 @@ gem "rackup"              # sobe apps Rack; no Sinatra 4 virou gem separada
 gem "rake"                # o executor de tarefas (lê o Rakefile)
 
 group :development do
-    gem "rerun"           # re-roda algo quando um arquivo muda
 end
 
 group :test do

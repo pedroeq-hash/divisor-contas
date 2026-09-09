@@ -22,30 +22,32 @@ Acompanhamento do roteiro. Plano completo em
 
 ## Agora
 
-- **Milestone:** M0 — Setup
-- **Próximo passo:** criar Gemfile, Rakefile, `.gitignore`, `test/test_helper.rb`,
-  `app.rb`, pastas; rodar `bundle install` e `bundle exec rake test` (0 testes, verde).
-- **Bloqueios:** nenhum.
+- **Milestone:** M1 — `Money` (em andamento)
+- **Feito:** ciclos `cents` e `==` verdes (3 testes).
+- **Próximo passo:** ciclo `frozen?` (congelar no `initialize`); depois seguir a
+  lista do M1 — `zero`, `+`, `-`, `-@`, `*`, `Comparable`, `parse`, `eql?/hash`,
+  `to_s`, e chamar Claude no `split`.
+- **Bloqueios:** `rerun` não funciona no Ruby 4.0/Windows; usar `t` = `bundle exec rake test` na mão.
 
 ---
 
 ## Milestones
 
-### M0 — Setup ⬜
-- [ ] pastas `lib/ test/ views/ public/ data/`
-- [ ] `Gemfile` + `bundle install`
-- [ ] `Rakefile`
-- [ ] `.gitignore`
-- [ ] `test/test_helper.rb`
-- [ ] `app.rb` mínimo responde "ok" em `http://localhost:4567`
-- [ ] `bundle exec rake test` verde (0 testes)
-- [ ] `git init` + primeiro commit
+### M0 — Setup ✅
+- [x] `Gemfile` + `bundle install` (21 gems)
+- [x] `Rakefile`
+- [x] `.gitignore`
+- [x] `test/test_helper.rb`
+- [x] `app.rb` mínimo responde "ok" em `http://localhost:4567`
+- [x] `bundle exec rake test` verde (0 testes)
+- [x] `git init` + primeiro commit
+- [ ] pastas `lib/ views/ public/ data/` (criar `lib/` no M1; resto depois)
 
-### M1 — `Money` (value object) ⬜
+### M1 — `Money` (value object) 🟨
 Conceito: centavos inteiros, imutável, igualdade por valor.
-- [ ] guarda valor em `cents`
+- [x] guarda valor em `cents`
 - [ ] `Money.zero`
-- [ ] `==` / diferença por `cents`
+- [x] `==` / diferença por `cents`
 - [ ] imutável (`frozen?`)
 - [ ] `+`
 - [ ] `-`
@@ -163,3 +165,4 @@ Conceito: web como mecanismo de entrega; rotas finas.
 | Data | O que rolou | Próximo passo |
 |---|---|---|
 | 2026-09-01 | Plano fechado e aprovado. Criados `PROGRESSO.md` e `CLAUDE.md`. | Fazer M0. |
+| 2026-09-02 | M0 concluído: andaime pronto, `rake test` verde, Sinatra sobe. | M1 `Money`, ciclo 1. |
