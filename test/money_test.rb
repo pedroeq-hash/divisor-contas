@@ -12,9 +12,37 @@ class MoneyTest < Minitest::Test
     refute_equal Money.new(100), Money.new(101)
   end
   def test_e_imutavel
-    assert Money.new(100).frozen?()
+    assert Money.new(100).frozen?
   end
   def test_zero_nao_tem_centavos
     assert_equal Money.new(0), Money.zero
+  end
+  def test_soma_dois_valores
+    assert_equal Money.new(300), Money.new(100) + Money.new(200)
+  end
+  def test_subtrai_dois_valores
+    assert_equal Money.new(300) - Money.new(100), Money.new(200)
+  end
+  def test_negativo_de_um_valor
+    assert_equal (-Money.new(100)),  Money.new(-100)
+  end
+  def test_multiplica_cents_por_numero
+    assert_equal Money.new(100) * 3, Money.new(300)
+  end
+  def test_compara_valores
+    assert Money.new(100) < Money.new(200)
+    assert Money.new(200) > Money.new(100)
+  end
+  def test_ordena_uma_lista
+    ordenada = [Money.new(300), Money.new(100), Money.new(200)].sort
+    assert_equal [Money.new(100), Money.new(200), Money.new(300)], ordenada
+  end
+  def test_comparable_money_com_outro_tipo
+    assert_raises(ArgumentError) { Money.new(200) > 1 }
+  end
+  def test_sinal
+    assert Money.new(1).positive?
+    assert Money.new(-1).negative?
+    assert Money.zero.zero?
   end
 end

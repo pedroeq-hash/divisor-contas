@@ -46,14 +46,15 @@ Acompanhamento do roteiro. Plano completo em
 ### M1 — `Money` (value object) 🟨
 Conceito: centavos inteiros, imutável, igualdade por valor.
 - [x] guarda valor em `cents`
-- [ ] `Money.zero`
+- [x] `Money.zero`
 - [x] `==` / diferença por `cents`
-- [ ] imutável (`frozen?`)
-- [ ] `+`
-- [ ] `-`
-- [ ] `-@` (negação)
-- [ ] `*` por `Integer`
-- [ ] `Comparable` (`<=>`) → `positive?` / `negative?` / `zero?`
+- [x] imutável (`frozen?`)
+- [x] `+`
+- [x] `-`
+- [x] `-@` (negação)
+- [x] `*` por `Integer`
+- [x] `Comparable` (`<=>`, `<` `>` `sort`)
+- [ ] `positive?` / `negative?` / `zero?`
 - [ ] `parse` de `"12,34"`, `"12.34"`, `"12"`
 - [ ] `parse` de lixo levanta erro
 - [ ] `eql?` / `hash` — serve de chave de Hash
