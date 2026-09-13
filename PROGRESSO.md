@@ -54,9 +54,9 @@ Conceito: centavos inteiros, imutável, igualdade por valor.
 - [x] `-@` (negação)
 - [x] `*` por `Integer`
 - [x] `Comparable` (`<=>`, `<` `>` `sort`)
-- [ ] `positive?` / `negative?` / `zero?`
-- [ ] `parse` de `"12,34"`, `"12.34"`, `"12"`
-- [ ] `parse` de lixo levanta erro
+- [x] `positive?` / `negative?` / `zero?`
+- [x] `parse` de `"12,34"`, `"12.34"`, `"12"`
+- [x] `parse` de lixo levanta erro
 - [ ] `eql?` / `hash` — serve de chave de Hash
 - [ ] `to_s` → `"R$ 12,34"`
 - [ ] `split(n)` — soma bate, resto distribuído, tamanho certo *(chamar Claude)*

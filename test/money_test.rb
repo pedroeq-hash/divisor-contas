@@ -45,4 +45,23 @@ class MoneyTest < Minitest::Test
     assert Money.new(-1).negative?
     assert Money.zero.zero?
   end
+  def test_parse
+    assert_equal Money.new(1234), Money.parse("12,34")
+    assert_equal Money.new(1234), Money.parse("12.34")
+    assert_equal Money.new(1200), Money.parse("12")
+    assert_equal Money.new(5), Money.parse("0,05")
+    assert_raises(ArgumentError) { Money.parse("12,345") }
+    assert_raises(ArgumentError) { Money.parse("abc") }
+    assert_raises(ArgumentError) { Money.parse("") }
+  end
+  def test_eql_e_hash
+    a = Money.new(100)
+    b = Money.new(100)
+
+    assert a.eql?(b)
+    assert_equal a.hash, b.hash
+    
+    tabela = { a => "encontrado"}
+    assert_equal "encontrado", tabela[b] # prova real: b acha o valor guardado com a chave a
+  end
 end
