@@ -64,4 +64,9 @@ class MoneyTest < Minitest::Test
     tabela = { a => "encontrado"}
     assert_equal "encontrado", tabela[b] # prova real: b acha o valor guardado com a chave a
   end
+  def test_to_s
+    assert_equal "R$ 12,34", Money.new(1234).to_s
+    assert_equal "R$ 0,05", Money.new(5).to_s
+    assert_equal "R$ 100,00", Money.new(10000).to_s
+  end
 end

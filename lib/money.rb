@@ -42,4 +42,9 @@ class Money
   # Define método eql? como alias 
   alias eql? == # deve sempre vir após a definição do método '=='
   def hash = cents.hash # somente o cents define o hash
+  # Define método to_s
+  def to_s
+    reais, centavos = cents.divmod(100)
+    "R$ #{reais},#{centavos.to_s.rjust(2,"0")}"
+  end
 end

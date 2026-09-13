@@ -22,11 +22,11 @@ Acompanhamento do roteiro. Plano completo em
 
 ## Agora
 
-- **Milestone:** M1 — `Money` (em andamento)
-- **Feito:** ciclos `cents` e `==` verdes (3 testes).
-- **Próximo passo:** ciclo `frozen?` (congelar no `initialize`); depois seguir a
-  lista do M1 — `zero`, `+`, `-`, `-@`, `*`, `Comparable`, `parse`, `eql?/hash`,
-  `to_s`, e chamar Claude no `split`.
+- **Milestone:** M1 — `Money` (quase lá)
+- **Feito:** `cents`, `zero`, `==`, `frozen?`, `+ - -@ *`, `Comparable`, `positive?/negative?/zero?`,
+  `parse`, `eql?/hash` — todos verdes (15 runs, 26 assertions). 3 commits.
+- **Próximo passo:** ciclo `to_s` (→ `"R$ 12,34"`); depois `split(n)` — chamar
+  Claude antes de implementar (é o mais delicado do M1).
 - **Bloqueios:** `rerun` não funciona no Ruby 4.0/Windows; usar `t` = `bundle exec rake test` na mão.
 
 ---
@@ -57,7 +57,7 @@ Conceito: centavos inteiros, imutável, igualdade por valor.
 - [x] `positive?` / `negative?` / `zero?`
 - [x] `parse` de `"12,34"`, `"12.34"`, `"12"`
 - [x] `parse` de lixo levanta erro
-- [ ] `eql?` / `hash` — serve de chave de Hash
+- [x] `eql?` / `hash` — serve de chave de Hash
 - [ ] `to_s` → `"R$ 12,34"`
 - [ ] `split(n)` — soma bate, resto distribuído, tamanho certo *(chamar Claude)*
 - [ ] revisado por Claude
