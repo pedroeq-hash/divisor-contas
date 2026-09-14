@@ -47,4 +47,9 @@ class Money
     reais, centavos = cents.divmod(100)
     "R$ #{reais},#{centavos.to_s.rjust(2,"0")}"
   end
+  # Define o método split 
+  def split(n)
+    parcela, resto = cents.divmod(n)
+    Array.new(n) { |idx| idx < resto ? Money.new(parcela + 1) : Money.new(parcela)}
+  end
 end

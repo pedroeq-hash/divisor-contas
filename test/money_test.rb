@@ -69,4 +69,20 @@ class MoneyTest < Minitest::Test
     assert_equal "R$ 0,05", Money.new(5).to_s
     assert_equal "R$ 100,00", Money.new(10000).to_s
   end
+  def test_split_divisao_exata
+    assert_equal [Money.new(100)] * 3, Money.new(300).split(3)
+  end
+  def test_split_com_resto
+    assert_equal [Money.new(334), Money.new(333), Money.new(333)], Money.new(1000).split(3)
+  end
+  def test_split_soma_sempre_bate
+    partes = Money.new(1001).split(7)
+    assert_equal Money.new(1001), partes.reduce(Money.zero, :+)
+  end
+  def test_split_tamanho_certo
+    assert_equal 4, Money.new(100).split(4).size
+  end
+  def test_split_por_um
+    assert_equal [Money.new(100)], Money.new(100).split(1)
+  end
 end
