@@ -9,7 +9,10 @@ class Money
   
   # Define método de igualdade
   def ==(other) = other.is_a?(Money) && cents == other.cents  # 1. Verifica se é da classe Money e se tem o mesmo valor
-  # Define 0 cents
+  # Define método eql? como alias 
+  alias eql? == # deve sempre vir após a definição do método '=='
+  def hash = cents.hash # somente o cents define o hash
+    # Define 0 cents
   def self.zero = new(0) #endless method Ruby 3+
   # Define método de soma
   def +(other) = Money.new(cents + other.cents)
@@ -39,9 +42,6 @@ class Money
     valor = parte_inteira.to_i * 100 + parte_decimal.to_i
     new(valor)
   end
-  # Define método eql? como alias 
-  alias eql? == # deve sempre vir após a definição do método '=='
-  def hash = cents.hash # somente o cents define o hash
   # Define método to_s
   def to_s
     reais, centavos = cents.divmod(100)

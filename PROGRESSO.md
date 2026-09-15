@@ -22,11 +22,9 @@ Acompanhamento do roteiro. Plano completo em
 
 ## Agora
 
-- **Milestone:** M1 — `Money` (quase lá)
-- **Feito:** `cents`, `zero`, `==`, `frozen?`, `+ - -@ *`, `Comparable`, `positive?/negative?/zero?`,
-  `parse`, `eql?/hash` — todos verdes (15 runs, 26 assertions). 3 commits.
-- **Próximo passo:** ciclo `to_s` (→ `"R$ 12,34"`); depois `split(n)` — chamar
-  Claude antes de implementar (é o mais delicado do M1).
+- **Milestone:** M3 — `Item`
+- **Feito:** M1 `Money` e M2 `Person` completos e revisados — 26 runs, 40 assertions.
+- **Próximo passo:** ciclo 1 do `Item` — cria válido (`description`, `amount`, `participants`).
 - **Bloqueios:** `rerun` não funciona no Ruby 4.0/Windows; usar `t` = `bundle exec rake test` na mão.
 
 ---
@@ -43,7 +41,7 @@ Acompanhamento do roteiro. Plano completo em
 - [x] `git init` + primeiro commit
 - [ ] pastas `lib/ views/ public/ data/` (criar `lib/` no M1; resto depois)
 
-### M1 — `Money` (value object) 🟨
+### M1 — `Money` (value object) ✅
 Conceito: centavos inteiros, imutável, igualdade por valor.
 - [x] guarda valor em `cents`
 - [x] `Money.zero`
@@ -58,17 +56,17 @@ Conceito: centavos inteiros, imutável, igualdade por valor.
 - [x] `parse` de `"12,34"`, `"12.34"`, `"12"`
 - [x] `parse` de lixo levanta erro
 - [x] `eql?` / `hash` — serve de chave de Hash
-- [ ] `to_s` → `"R$ 12,34"`
-- [ ] `split(n)` — soma bate, resto distribuído, tamanho certo *(chamar Claude)*
-- [ ] revisado por Claude
+- [x] `to_s` → `"R$ 12,34"`
+- [x] `split(n)` — soma bate, resto distribuído, tamanho certo
+- [x] revisado por Claude
 
-### M2 — `Person` ⬜
+### M2 — `Person` ✅
 Conceito: identidade (igualdade por `id`, não por nome).
-- [ ] cria e lê `id` / `name`
-- [ ] igualdade por `id`
-- [ ] `to_s` → `name`
-- [ ] serve de chave de Hash
-- [ ] revisado por Claude
+- [x] cria e lê `id` / `name`
+- [x] igualdade por `id`
+- [x] `to_s` → `name`
+- [x] serve de chave de Hash
+- [x] revisado por Claude
 
 ### M3 — `Item` ⬜
 Conceito: unidade atômica de rateio; `#shares`.
@@ -156,8 +154,9 @@ Conceito: web como mecanismo de entrega; rotas finas.
 - **Pedro escreve todo o código.** Claude dá conceito, interface, lista de casos e revisão.
 - **Dinheiro:** sempre centavos `Integer`, nunca `Float`.
 - **Value objects** (`Money`, `Transfer`) são imutáveis (`freeze`) e comparados por valor.
-- **Testes:** Minitest. Rodar contínuo com `bundle exec rerun -x -- rake test`.
-- **Idioma dos nomes de classe:** _(definir — inglês ou português)_
+- **Testes:** Minitest. `rerun` não funciona no Ruby 4.0/Windows — roda na mão com
+  `function t { bundle exec rake test }` na sessão do PowerShell.
+- **Idioma dos nomes de classe:** inglês (`Money`, `Person`...), como já vem sendo feito.
 
 ---
 
@@ -167,3 +166,4 @@ Conceito: web como mecanismo de entrega; rotas finas.
 |---|---|---|
 | 2026-09-01 | Plano fechado e aprovado. Criados `PROGRESSO.md` e `CLAUDE.md`. | Fazer M0. |
 | 2026-09-02 | M0 concluído: andaime pronto, `rake test` verde, Sinatra sobe. | M1 `Money`, ciclo 1. |
+| 2026-09-14 | M1 `Money` concluído e revisado (21 runs, 34 assertions, 5 commits): cents, zero, ==, frozen?, aritmética, Comparable, sinal, parse, eql?/hash, to_s, split. | M2 `Person`. |
