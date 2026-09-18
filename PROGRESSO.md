@@ -22,9 +22,9 @@ Acompanhamento do roteiro. Plano completo em
 
 ## Agora
 
-- **Milestone:** M3 — `Item`
-- **Feito:** M1 `Money` e M2 `Person` completos e revisados — 26 runs, 40 assertions.
-- **Próximo passo:** ciclo 1 do `Item` — cria válido (`description`, `amount`, `participants`).
+- **Milestone:** M4 — `Purchase`
+- **Feito:** M1 `Money`, M2 `Person`, M3 `Item` completos e revisados — 32 runs, 49 assertions.
+- **Próximo passo:** ciclo 1 do `Purchase` — cria válido (`payer`, `date`, `items`).
 - **Bloqueios:** `rerun` não funciona no Ruby 4.0/Windows; usar `t` = `bundle exec rake test` na mão.
 
 ---
@@ -68,15 +68,15 @@ Conceito: identidade (igualdade por `id`, não por nome).
 - [x] serve de chave de Hash
 - [x] revisado por Claude
 
-### M3 — `Item` ⬜
+### M3 — `Item` ✅
 Conceito: unidade atômica de rateio; `#shares`.
-- [ ] cria válido
-- [ ] `amount` ≤ 0 levanta
-- [ ] `participants` vazio levanta
-- [ ] `shares` divisão exata
-- [ ] `shares` com resto (R$ 10 / 3)
-- [ ] `shares` para 1 pessoa
-- [ ] revisado por Claude
+- [x] cria válido
+- [x] `amount` ≤ 0 levanta
+- [x] `participants` vazio levanta
+- [x] `shares` divisão exata
+- [x] `shares` com resto (R$ 10 / 3)
+- [x] `shares` para 1 pessoa
+- [x] revisado por Claude
 
 ### M4 — `Purchase` ⬜
 Conceito: agrega `Item`s de um mesmo pagador+data (uma nota).
@@ -108,9 +108,11 @@ Conceito: algoritmo guloso; ≤ pessoas−1 transferências.
 - [ ] caso com 4 pessoas
 - [ ] revisado por Claude
 
-### M7 — `Session` ⬜
-Conceito: máquina de estados `:open`/`:closed`; guard clauses.
-- [ ] nasce `open`
+### M7 — `Tab` (era `Session` — ver revisão de escopo 2026-09-15) ⬜
+Conceito: conta nomeada e independente, com membros fixos; máquina de estados
+`:open`/`:closed`; guard clauses. Fechar só arquiva, não reabre sozinha.
+- [ ] cria válida (`name`, `members`, nasce `open`)
+- [ ] `members` vazio levanta
 - [ ] `add_purchase` acumula
 - [ ] `balances` / `settlement` refletem as compras
 - [ ] `close!` muda status e grava `closed_at`
@@ -119,29 +121,33 @@ Conceito: máquina de estados `:open`/`:closed`; guard clauses.
 - [ ] revisado por Claude
 
 ### M8 — `JsonStore` ⬜
-Conceito: Repository; domínio não conhece JSON.
-- [ ] arquivo inexistente → estado vazio + 1 sessão aberta
+Conceito: Repository; domínio não conhece JSON. Guarda `people` + lista plana
+de `tabs` (sem "conta atual").
+- [ ] arquivo inexistente → estado vazio (`people: []`, `tabs: []`)
 - [ ] round-trip `save` → `load` equivalente
+- [ ] várias `Tab`s simultâneas (uma aberta, uma fechada) sobrevivem com `member_ids`/`status` corretos
 - [ ] nota itemizada sobrevive ao round-trip
-- [ ] sessão fechada mantém `closed_at`
+- [ ] `Tab` fechada mantém `closed_at`
 - [ ] revisado por Claude
 
 ### M9 — Sinatra + ERB ⬜
-Conceito: web como mecanismo de entrega; rotas finas.
-- [ ] `GET /` — sessão aberta (moradores, compras por data, plano de transferências, botão fechar)
-- [ ] `POST /roommates`
-- [ ] `POST /purchases` (payer, date, N itens)
-- [ ] `POST /purchases/:id/delete`
-- [ ] `POST /sessions/:id/close` (fecha e abre nova)
-- [ ] `GET /sessions` (histórico)
-- [ ] `GET /sessions/:id` (detalhe)
-- [ ] views + CSS
+Conceito: web como mecanismo de entrega; rotas finas; sem "conta atual" única.
+- [ ] `GET /` — lista `Tab`s abertas + form "nova conta" (nome + seleção de membros)
+- [ ] `POST /people` (era `/roommates`)
+- [ ] `POST /tabs` (cria conta: `name`, `member_ids[]`)
+- [ ] `GET /tabs/:id` — detalhe (membros, compras por data, plano de transferências, botão fechar se `open?`)
+- [ ] `POST /tabs/:id/purchases` (payer, date, N itens)
+- [ ] `POST /tabs/:id/purchases/:purchase_id/delete`
+- [ ] `POST /tabs/:id/close` (só arquiva, não abre outra)
+- [ ] `GET /tabs` (histórico — todas, abertas e fechadas)
+- [ ] views (`index.erb`, `tab.erb`, `tabs.erb`) + CSS
 - [ ] revisado por Claude
 
 ### M10 — Acabamento ⬜
 - [ ] validações de formulário + mensagens
 - [ ] checklist "marcar transferência como paga" (opcional)
-- [ ] casos-limite (nota só do comprador, 1 morador, sessão vazia)
+- [ ] botão "duplicar conta" (copia `name` + `members` pro form de criação)
+- [ ] casos-limite (nota só do comprador, `Tab` com 1 membro, fechar `Tab` vazia, 2 `Tab`s abertas não se misturam)
 - [ ] `web_test.rb` com `rack-test`
 - [ ] teste ponta-a-ponta do plano (Verification) passa
 - [ ] revisado por Claude
@@ -157,6 +163,10 @@ Conceito: web como mecanismo de entrega; rotas finas.
 - **Testes:** Minitest. `rerun` não funciona no Ruby 4.0/Windows — roda na mão com
   `function t { bundle exec rake test }` na sessão do PowerShell.
 - **Idioma dos nomes de classe:** inglês (`Money`, `Person`...), como já vem sendo feito.
+- **Escopo (2026-09-15):** o app suporta **várias `Tab`s simultâneas** (contas nomeadas
+  com membros fixos, ex. "Casa" e "Rolê de sexta"), não uma conta única da casa.
+  Fechar uma `Tab` só arquiva, nunca reabre outra sozinha. Detalhes no plano
+  (seção Context, revisão de escopo) e nos milestones M7–M9 abaixo.
 
 ---
 
@@ -167,3 +177,5 @@ Conceito: web como mecanismo de entrega; rotas finas.
 | 2026-09-01 | Plano fechado e aprovado. Criados `PROGRESSO.md` e `CLAUDE.md`. | Fazer M0. |
 | 2026-09-02 | M0 concluído: andaime pronto, `rake test` verde, Sinatra sobe. | M1 `Money`, ciclo 1. |
 | 2026-09-14 | M1 `Money` concluído e revisado (21 runs, 34 assertions, 5 commits): cents, zero, ==, frozen?, aritmética, Comparable, sinal, parse, eql?/hash, to_s, split. | M2 `Person`. |
+| 2026-09-16 | M2 `Person` concluído e revisado (26 runs, 40 assertions). Revisão de escopo: app vai suportar várias `Tab`s simultâneas (era `Session` única). Plano, `PROGRESSO.md` e `CLAUDE.md` atualizados; M3–M6 não são afetados. | M3 `Item`, ciclo 1. |
+| 2026-09-18 | M3 `Item` concluído e revisado (32 runs, 49 assertions): validação, `#shares` via `zip`+`to_h`. Decisão registrada: sem type-check de elementos em `participants` (YAGNI). | M4 `Purchase`, ciclo 1. |
