@@ -1,5 +1,6 @@
 require "test_helper"
 require "person"
+
 class PersonTest < Minitest::Test
   def test_cria_e_le_id_e_name
     p = Person.new(id:"p1", name:"Pedro")

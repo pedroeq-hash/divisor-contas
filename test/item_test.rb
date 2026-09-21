@@ -1,7 +1,5 @@
 require "test_helper"
 require "item"
-require "money"
-require "person"
 
 class ItemTest < Minitest::Test
   def test_cria_valido
