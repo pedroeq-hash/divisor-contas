@@ -22,9 +22,9 @@ Acompanhamento do roteiro. Plano completo em
 
 ## Agora
 
-- **Milestone:** M4 — `Purchase`
-- **Feito:** M1 `Money`, M2 `Person`, M3 `Item` completos e revisados — 32 runs, 49 assertions.
-- **Próximo passo:** ciclo 1 do `Purchase` — cria válido (`payer`, `date`, `items`).
+- **Milestone:** M6 — `Transfer` + `Settlement`
+- **Feito:** M1 `Money`, M2 `Person`, M3 `Item`, M4 `Purchase`, M5 `Ledger` completos e revisados — 45 runs, 65 assertions.
+- **Próximo passo:** ciclo 1 do `Transfer` — value object + `to_s`.
 - **Bloqueios:** `rerun` não funciona no Ruby 4.0/Windows; usar `t` = `bundle exec rake test` na mão.
 
 ---
@@ -78,24 +78,24 @@ Conceito: unidade atômica de rateio; `#shares`.
 - [x] `shares` para 1 pessoa
 - [x] revisado por Claude
 
-### M4 — `Purchase` ⬜
+### M4 — `Purchase` ✅
 Conceito: agrega `Item`s de um mesmo pagador+data (uma nota).
-- [ ] cria válido
-- [ ] `items` vazio levanta
-- [ ] `total` soma os itens
-- [ ] `shares` mescla itens (soma por pessoa)
-- [ ] `shares.values` soma == `total`
-- [ ] `participants` sem duplicatas
-- [ ] revisado por Claude
+- [x] cria válido
+- [x] `items` vazio levanta
+- [x] `total` soma os itens
+- [x] `shares` mescla itens (soma por pessoa)
+- [x] `shares.values` soma == `total`
+- [x] `participants` sem duplicatas
+- [x] revisado por Claude
 
-### M5 — `Ledger` ⬜
+### M5 — `Ledger` ✅
 Conceito: saldos líquidos; invariante soma = zero.
-- [ ] lista vazia → `balances == {}`
-- [ ] uma compra, um item, 2 participantes
-- [ ] invariante soma-dos-saldos = zero (vários cenários)
-- [ ] cenário "pombo-correio" (`A=+50, B=0, C=−50`)
-- [ ] cenário nota de mercado itemizada
-- [ ] revisado por Claude
+- [x] lista vazia → `balances == {}`
+- [x] uma compra, um item, 2 participantes
+- [x] invariante soma-dos-saldos = zero (vários cenários)
+- [x] cenário "pombo-correio" (`A=+50, B=0, C=−50`)
+- [x] cenário nota de mercado itemizada
+- [x] revisado por Claude
 
 ### M6 — `Transfer` + `Settlement` ⬜
 Conceito: algoritmo guloso; ≤ pessoas−1 transferências.
@@ -179,3 +179,5 @@ Conceito: web como mecanismo de entrega; rotas finas; sem "conta atual" única.
 | 2026-09-14 | M1 `Money` concluído e revisado (21 runs, 34 assertions, 5 commits): cents, zero, ==, frozen?, aritmética, Comparable, sinal, parse, eql?/hash, to_s, split. | M2 `Person`. |
 | 2026-09-16 | M2 `Person` concluído e revisado (26 runs, 40 assertions). Revisão de escopo: app vai suportar várias `Tab`s simultâneas (era `Session` única). Plano, `PROGRESSO.md` e `CLAUDE.md` atualizados; M3–M6 não são afetados. | M3 `Item`, ciclo 1. |
 | 2026-09-18 | M3 `Item` concluído e revisado (32 runs, 49 assertions): validação, `#shares` via `zip`+`to_h`. Decisão registrada: sem type-check de elementos em `participants` (YAGNI). | M4 `Purchase`, ciclo 1. |
+| 2026-09-21 | M4 `Purchase` concluído e revisado (38 runs, 57 assertions): `total` via `sum` com seed `Money.zero`, `shares` via `reduce`+`merge` com bloco, `participants` via `flat_map`+`uniq` (dedup por `eql?`/`hash` do `Person`, payoff do M2). Só validado `items` vazio — mesma lógica YAGNI do M3 pra `payer`/`date`/`store`. | M5 `Ledger`, ciclo 1. |
+| 2026-09-28 | M5 `Ledger` concluído e revisado (45 runs, 65 assertions): `balances` via crédito (payer ganha `total`) menos débito (`shares` negados), mesclados com `merge`+bloco; `people` via `map`+`flat_map`+`uniq`. Cinco cenários testados, incluindo "pombo-correio" (prova concreta da ideia central do projeto) e nota de mercado itemizada. | M6 `Transfer`+`Settlement`, ciclo 1. |
