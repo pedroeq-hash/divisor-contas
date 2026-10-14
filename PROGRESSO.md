@@ -22,9 +22,9 @@ Acompanhamento do roteiro. Plano completo em
 
 ## Agora
 
-- **Milestone:** M6 — `Transfer` + `Settlement`
-- **Feito:** M1 `Money`, M2 `Person`, M3 `Item`, M4 `Purchase`, M5 `Ledger` completos e revisados — 45 runs, 65 assertions.
-- **Próximo passo:** ciclo 1 do `Transfer` — value object + `to_s`.
+- **Milestone:** M7 — `Tab`
+- **Feito:** M1 `Money`, M2 `Person`, M3 `Item`, M4 `Purchase`, M5 `Ledger`, M6 `Transfer` + `Settlement` completos e revisados (suíte verde).
+- **Próximo passo:** ciclo 1 da `Tab` — cria válida (`name`, `members`, nasce `open`).
 - **Bloqueios:** `rerun` não funciona no Ruby 4.0/Windows; usar `t` = `bundle exec rake test` na mão.
 
 ---
@@ -97,16 +97,25 @@ Conceito: saldos líquidos; invariante soma = zero.
 - [x] cenário nota de mercado itemizada
 - [x] revisado por Claude
 
-### M6 — `Transfer` + `Settlement` ⬜
+### M6 — `Transfer` + `Settlement` ✅
 Conceito: algoritmo guloso; ≤ pessoas−1 transferências.
-- [ ] `Transfer` value object + `to_s`
-- [ ] saldos quites → `transfers` vazio
-- [ ] todo `amount` é positivo
-- [ ] aplicar transferências zera todos os saldos
-- [ ] `transfers.size <= pessoas_com_saldo − 1`
-- [ ] "pombo-correio" → exatamente 1 transferência
-- [ ] caso com 4 pessoas
-- [ ] revisado por Claude
+- [x] `Transfer` value object + `to_s`
+- [x] saldos quites → `transfers` vazio
+- [x] todo `amount` é positivo
+- [x] aplicar transferências zera todos os saldos
+- [x] `transfers.size <= pessoas_com_saldo − 1`
+- [x] "pombo-correio" → exatamente 1 transferência
+- [x] caso com 4 pessoas (valores exatos; depende do `Transfer#==`)
+- [x] `Transfer`: igualdade por valor (`==`), um teste por campo
+- [x] `Transfer`: `eql?`/`hash` (feito, testado via busca em Hash)
+- [x] `Transfer`: imutável (`freeze` no `initialize`, teste `frozen?`)
+- [x] `Settlement`: soma dos saldos ≠ zero levanta `ArgumentError`; `{}` é válido
+- [x] revisado por Claude
+
+**Refactor do `Settlement` (decidido):**
+- [x] Guard clause no `initialize`: soma dos saldos ≠ zero levanta `ArgumentError` (evita loop infinito em `transfers`). Soma via `sum(Money.zero)`, então `{}` é válido.
+- [x] `balances.dup` é cópia rasa e está correto (ver Decisões).
+- [x] Nomes: locais em PT, API em EN (ver Decisões). `transfer_array` virou `transfer_lista`.
 
 ### M7 — `Tab` (era `Session` — ver revisão de escopo 2026-09-15) ⬜
 Conceito: conta nomeada e independente, com membros fixos; máquina de estados
@@ -163,6 +172,17 @@ Conceito: web como mecanismo de entrega; rotas finas; sem "conta atual" única.
 - **Testes:** Minitest. `rerun` não funciona no Ruby 4.0/Windows — roda na mão com
   `function t { bundle exec rake test }` na sessão do PowerShell.
 - **Idioma dos nomes de classe:** inglês (`Money`, `Person`...), como já vem sendo feito.
+- **Nomes (decidido no M6):** API pública e classes em inglês (`balances`, `transfers`, `payer`,
+  `amount`); nomes de teste e variáveis locais dentro de métodos em português (`credito`,
+  `pessoa_maior_credor`). Não misturar os dois idiomas no mesmo identificador.
+- **Cópia rasa (`dup`) é segura enquanto `Money` for imutável:** `Settlement#transfers` faz
+  `balances.dup` e só reatribui chaves da cópia (`copia[x] -= valor` cria um `Money` novo),
+  nunca modifica um `Money`. Se `Money` deixar de ser imutável, isso vira bug silencioso.
+- **Redução de coleção sempre com valor inicial:** `sum(Money.zero)`, nunca `reduce(:+)`, senão
+  a coleção vazia devolve `nil` (bug pego no guard do `Settlement`; mesmo padrão do `Purchase#total`).
+- **Validar onde o dado entra quando o erro vira travamento:** `Settlement` valida soma zero no
+  `initialize` porque saldos inválidos causariam loop infinito, ao contrário de `payer`/`date`
+  no `Purchase` (YAGNI).
 - **Escopo (2026-09-15):** o app suporta **várias `Tab`s simultâneas** (contas nomeadas
   com membros fixos, ex. "Casa" e "Rolê de sexta"), não uma conta única da casa.
   Fechar uma `Tab` só arquiva, nunca reabre outra sozinha. Detalhes no plano
@@ -181,3 +201,4 @@ Conceito: web como mecanismo de entrega; rotas finas; sem "conta atual" única.
 | 2026-09-18 | M3 `Item` concluído e revisado (32 runs, 49 assertions): validação, `#shares` via `zip`+`to_h`. Decisão registrada: sem type-check de elementos em `participants` (YAGNI). | M4 `Purchase`, ciclo 1. |
 | 2026-09-21 | M4 `Purchase` concluído e revisado (38 runs, 57 assertions): `total` via `sum` com seed `Money.zero`, `shares` via `reduce`+`merge` com bloco, `participants` via `flat_map`+`uniq` (dedup por `eql?`/`hash` do `Person`, payoff do M2). Só validado `items` vazio — mesma lógica YAGNI do M3 pra `payer`/`date`/`store`. | M5 `Ledger`, ciclo 1. |
 | 2026-09-28 | M5 `Ledger` concluído e revisado (45 runs, 65 assertions): `balances` via crédito (payer ganha `total`) menos débito (`shares` negados), mesclados com `merge`+bloco; `people` via `map`+`flat_map`+`uniq`. Cinco cenários testados, incluindo "pombo-correio" (prova concreta da ideia central do projeto) e nota de mercado itemizada. | M6 `Transfer`+`Settlement`, ciclo 1. |
+| 2026-10-07 | M6 `Transfer` + `Settlement` concluído e revisado (suíte verde). `Transfer` virou value object de verdade: `==` por campo (bug de `=` no lugar de `==` achado e corrigido), `eql?`/`hash` testados via busca em Hash, `freeze`. `Settlement`: guloso com cópia rasa segura (`Money` imutável), guard clause no `initialize` (soma ≠ zero → `ArgumentError`, evita loop infinito), `sum(Money.zero)` em vez de `reduce(:+)` (pegou o caso `{}`). Decisões de nomes e de `dup` anotadas. | M7 `Tab`, ciclo 1. |
