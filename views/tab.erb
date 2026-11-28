@@ -1,0 +1,77 @@
+<section>
+  <h1><%= h @tab.name %> <% if @tab.closed? %><span class="selo">fechada</span><% end %></h1>
+  <p class="sutil">
+    Total: <%= h @tab.total %> · <%= @tab.purchases.size %> compra(s)
+    <% if @tab.closed? %> · fechada em <%= data_br(@tab.closed_at) %><% end %>
+  </p>
+</section>
+
+<section>
+  <h2>Quem paga quem</h2>
+  <% if @tab.transfers.empty? %>
+    <p class="vazio">Tudo quite.</p>
+  <% else %>
+    <ul class="transferencias">
+      <% @tab.transfers.each do |t| %>
+        <li><strong><%= h t.from %></strong> paga <strong><%= h t.amount %></strong> para <strong><%= h t.to %></strong></li>
+      <% end %>
+    </ul>
+  <% end %>
+  <details>
+    <summary>Saldo de cada um</summary>
+    <ul class="saldos">
+      <% @tab.balances.sort_by { |_, v| -v.cents }.each do |pessoa, saldo| %>
+        <li class="<%= saldo.positive? ? 'credor' : (saldo.negative? ? 'devedor' : '') %>">
+          <%= h pessoa %>
+          <span><%= saldo.positive? ? "recebe #{h saldo}" : (saldo.negative? ? "deve #{h(-saldo)}" : "quite") %></span>
+        </li>
+      <% end %>
+    </ul>
+  </details>
+</section>
+
+<% if @tab.open? %>
+<section>
+  <h2 id="nova-compra">Nova compra</h2>
+  <%= form_compra(@tab, action: "/tabs/#{@tab.id}/purchases", rascunho: @rascunho || rascunho_vazio(@tab), botao: "Lançar compra") %>
+</section>
+<% end %>
+
+<section>
+  <h2>Compras</h2>
+  <% if @tab.purchases.empty? %>
+    <p class="vazio">Nenhuma compra lançada.</p>
+  <% end %>
+  <% @tab.purchases.sort_by(&:date).reverse.each do |c| %>
+    <article class="compra">
+      <header>
+        <strong><%= h c.total %></strong>
+        <span class="sutil"><%= data_br(c.date) %> · pago por <%= h c.payer %><%= " · #{h c.store}" if c.store %></span>
+      </header>
+      <ul>
+        <% c.items.each do |i| %>
+          <li><%= h i.description %>: <%= h i.amount %> <span class="sutil">(<%= h i.participants.map(&:name).join(", ") %>)</span></li>
+        <% end %>
+      </ul>
+      <% if @tab.open? %>
+        <div class="acoes-compra">
+          <a class="botao secundario pequeno" href="/tabs/<%= h @tab.id %>/purchases/<%= h c.id %>/edit">Editar</a>
+          <form method="post" action="/tabs/<%= h @tab.id %>/purchases/<%= h c.id %>/delete"
+                onsubmit="return confirm('Apagar esta compra?')">
+            <button class="perigo pequeno">Apagar</button>
+          </form>
+        </div>
+      <% end %>
+    </article>
+  <% end %>
+</section>
+
+<section class="acoes">
+  <a class="botao secundario" href="/?dup=<%= h @tab.id %>">Duplicar conta</a>
+  <% if @tab.open? %>
+    <form method="post" action="/tabs/<%= h @tab.id %>/close"
+          onsubmit="return confirm('Fechar a conta? Ela vai para o histórico e não aceita mais compras.')">
+      <button class="perigo">Fechar conta</button>
+    </form>
+  <% end %>
+</section>

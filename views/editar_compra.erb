@@ -1,0 +1,9 @@
+<section>
+  <p class="sutil"><a href="/tabs/<%= h @tab.id %>">← <%= h @tab.name %></a></p>
+  <h1>Editar compra</h1>
+  <% if @tab.closed? %>
+    <p class="erro">A conta está fechada; a compra não pode ser alterada.</p>
+  <% else %>
+    <%= form_compra(@tab, action: "/tabs/#{@tab.id}/purchases/#{@compra.id}", rascunho: rascunho_de(@compra), botao: "Salvar alterações") %>
+  <% end %>
+</section>

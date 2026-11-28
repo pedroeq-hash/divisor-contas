@@ -1,0 +1,15 @@
+<section>
+  <h1>Histórico</h1>
+  <% if @tabs.empty? %>
+    <p class="vazio">Nenhuma conta ainda.</p>
+  <% end %>
+  <% @tabs.each do |tab| %>
+    <a class="cartao" href="/tabs/<%= h tab.id %>">
+      <strong><%= h tab.name %> <% if tab.closed? %><span class="selo">fechada</span><% end %></strong>
+      <span><%= tab.purchases.size %> compra(s) · <%= h tab.total %></span>
+      <span class="sutil">
+        <%= tab.closed? ? "fechada em #{data_br(tab.closed_at)}" : "aberta desde #{data_br(tab.created_at)}" %>
+      </span>
+    </a>
+  <% end %>
+</section>

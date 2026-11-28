@@ -1,0 +1,98 @@
+<form method="post" action="<%= h action %>" class="form-compra">
+  <div class="duas">
+    <label>Quem pagou
+      <select name="payer_id" required>
+        <% tab.members.each do |m| %>
+          <option value="<%= h m.id %>" <%= "selected" if m.id == rascunho[:payer_id] %>><%= h m.name %></option>
+        <% end %>
+      </select>
+    </label>
+    <label>Data
+      <input type="date" name="date" value="<%= rascunho[:date].iso8601 %>">
+    </label>
+  </div>
+  <label>Loja (opcional)
+    <input name="store" placeholder="Mercado, iFood..." value="<%= h rascunho[:store] %>">
+  </label>
+
+  <div class="itens">
+    <% rascunho[:items].each_with_index do |item, n| %>
+      <fieldset class="item">
+        <legend>Item</legend>
+        <button type="button" class="remover" aria-label="Remover item" title="Remover item">×</button>
+        <div class="duas">
+          <input name="items[<%= n %>][description]" placeholder="Descrição (opcional)" value="<%= h item[:description] %>">
+          <input name="items[<%= n %>][amount]" inputmode="decimal" placeholder="Valor, ex. 25,90"
+                 value="<%= h item[:amount] %>">
+        </div>
+        <div class="participantes">
+          <% tab.members.each do |m| %>
+            <label class="check">
+              <input type="checkbox" name="items[<%= n %>][participant_ids][]" value="<%= h m.id %>"
+                <%= "checked" if item[:participant_ids].include?(m.id) %>>
+              <%= h m.name %>
+            </label>
+          <% end %>
+        </div>
+      </fieldset>
+    <% end %>
+  </div>
+  <button type="button" class="secundario mais-item">+ item</button>
+  <button><%= h botao %></button>
+</form>
+
+<script>
+  (function () {
+    var form = document.currentScript.previousElementSibling;
+    var itens = form.querySelector(".itens");
+    var proximo = itens.querySelectorAll(".item").length;
+
+    function atualizarRemover() {
+      var todos = itens.querySelectorAll(".item");
+      todos.forEach(function (item) { item.querySelector(".remover").hidden = todos.length === 1; });
+    }
+
+    function avisar(caixa) {
+      var antigo = form.querySelector(".aviso");
+      if (antigo) antigo.remove();
+      var balao = document.createElement("div");
+      balao.className = "aviso";
+      balao.setAttribute("role", "alert");
+      balao.textContent = "Pelo menos uma pessoa precisa participar do item";
+      caixa.closest("label").appendChild(balao);
+      var sumir = function () { balao.remove(); document.removeEventListener("pointerdown", sumir); };
+      setTimeout(sumir, 2500);
+      setTimeout(function () { document.addEventListener("pointerdown", sumir); }, 0);
+    }
+
+    form.querySelector(".mais-item").addEventListener("click", function () {
+      var novo = itens.querySelector(".item").cloneNode(true);
+      novo.querySelectorAll("input").forEach(function (campo) {
+        campo.name = campo.name.replace(/items\[\d+\]/, "items[" + proximo + "]");
+        if (campo.type === "checkbox") campo.checked = true; else campo.value = "";
+      });
+      proximo++;
+      itens.appendChild(novo);
+      atualizarRemover();
+      novo.querySelector("input").focus();
+    });
+
+    itens.addEventListener("click", function (evento) {
+      if (!evento.target.classList.contains("remover")) return;
+      evento.target.closest(".item").remove();
+      atualizarRemover();
+    });
+
+    itens.addEventListener("change", function (evento) {
+      var caixa = evento.target;
+      if (caixa.type !== "checkbox" || caixa.checked) return;
+      var marcadas = caixa.closest(".item").querySelectorAll("input[type=checkbox]:checked");
+      if (marcadas.length === 0) {
+        caixa.checked = true;
+        avisar(caixa);
+      }
+    });
+
+    atualizarRemover();
+  })();
+</script>

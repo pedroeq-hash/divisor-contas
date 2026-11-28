@@ -1,0 +1,46 @@
+<section>
+  <h1>Contas abertas</h1>
+  <% if @abertas.empty? %>
+    <p class="vazio">Nenhuma conta aberta. Crie uma abaixo.</p>
+  <% end %>
+  <% @abertas.each do |tab| %>
+    <a class="cartao" href="/tabs/<%= h tab.id %>">
+      <strong><%= h tab.name %></strong>
+      <span><%= tab.purchases.size %> compra(s) · <%= h tab.total %></span>
+      <span class="sutil"><%= h tab.members.map(&:name).join(", ") %></span>
+    </a>
+  <% end %>
+</section>
+
+<section>
+  <h2><%= @modelo ? "Duplicar \"#{h @modelo.name}\"" : "Nova conta" %></h2>
+  <% if @estado[:people].empty? %>
+    <p class="vazio">Cadastre as pessoas primeiro.</p>
+  <% else %>
+    <form method="post" action="/tabs">
+      <label>Nome da conta
+        <input name="name" required placeholder="Casa, Rolê de sexta..." value="<%= h @modelo&.name %>">
+      </label>
+      <fieldset>
+        <legend>Quem participa</legend>
+        <% @estado[:people].each do |p| %>
+          <label class="check">
+            <input type="checkbox" name="member_ids[]" value="<%= h p.id %>"
+              <%= "checked" if @modelo.nil? || @modelo.members.include?(p) %>>
+            <%= h p.name %>
+          </label>
+        <% end %>
+      </fieldset>
+      <button>Criar conta</button>
+    </form>
+  <% end %>
+</section>
+
+<section>
+  <h2>Pessoas <a href="/people" class="sutil">editar</a></h2>
+  <p class="sutil"><%= @estado[:people].empty? ? "Ninguém cadastrado ainda." : h(@estado[:people].map(&:name).join(", ")) %></p>
+  <form method="post" action="/people" class="linha">
+    <input name="name" required placeholder="Nome">
+    <button>Adicionar</button>
+  </form>
+</section>

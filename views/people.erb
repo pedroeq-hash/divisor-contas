@@ -1,0 +1,32 @@
+<section>
+  <h1>Pessoas</h1>
+  <p class="sutil">O nome novo vale em todas as contas. Só dá para excluir quem não está em nenhuma conta.</p>
+  <% if @estado[:people].empty? %>
+    <p class="vazio">Ninguém cadastrado ainda.</p>
+  <% end %>
+  <% @estado[:people].each do |p| %>
+    <% contas = @estado[:tabs].select { |t| t.members.include?(p) } %>
+    <div class="pessoa">
+      <form method="post" action="/people/<%= h p.id %>" class="linha">
+        <input name="name" required value="<%= h p.name %>" aria-label="Nome de <%= h p.name %>">
+        <button class="secundario">Salvar</button>
+      </form>
+      <% if contas.empty? %>
+        <form method="post" action="/people/<%= h p.id %>/delete"
+              data-pergunta="Excluir <%= h p.name %>?" onsubmit="return confirm(this.dataset.pergunta)">
+          <button class="perigo pequeno">Excluir</button>
+        </form>
+      <% else %>
+        <p class="sutil">Em: <%= h contas.map(&:name).join(", ") %></p>
+      <% end %>
+    </div>
+  <% end %>
+</section>
+
+<section>
+  <h2>Adicionar pessoa</h2>
+  <form method="post" action="/people" class="linha">
+    <input name="name" required placeholder="Nome">
+    <button>Adicionar</button>
+  </form>
+</section>

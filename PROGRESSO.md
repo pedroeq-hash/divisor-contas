@@ -22,9 +22,9 @@ Acompanhamento do roteiro. Plano completo em
 
 ## Agora
 
-- **Milestone:** M7 — `Tab`
-- **Feito:** M1 `Money`, M2 `Person`, M3 `Item`, M4 `Purchase`, M5 `Ledger`, M6 `Transfer` + `Settlement` completos e revisados (suíte verde).
-- **Próximo passo:** ciclo 1 da `Tab` — cria válida (`name`, `members`, nasce `open`).
+- **Status:** em uso. Rodada 2 em andamento: itens 1–3 prontos (102 testes verdes).
+- **Como usar:** `iniciar.bat` e o endereço que aparece na janela (ver `README.md`).
+- **Próximo passo:** spike da NFC-e de Sergipe. Falta um link de QR de nota real do Pedro.
 - **Bloqueios:** `rerun` não funciona no Ruby 4.0/Windows; usar `t` = `bundle exec rake test` na mão.
 
 ---
@@ -117,56 +117,78 @@ Conceito: algoritmo guloso; ≤ pessoas−1 transferências.
 - [x] `balances.dup` é cópia rasa e está correto (ver Decisões).
 - [x] Nomes: locais em PT, API em EN (ver Decisões). `transfer_array` virou `transfer_lista`.
 
-### M7 — `Tab` (era `Session` — ver revisão de escopo 2026-09-15) ⬜
+> A partir do M7, o código foi escrito pelo Claude (ver Decisões, 2026-11-28).
+> "Revisado por Pedro" fica para ele marcar depois de ler.
+
+### M7 — `Tab` ✅
 Conceito: conta nomeada e independente, com membros fixos; máquina de estados
 `:open`/`:closed`; guard clauses. Fechar só arquiva, não reabre sozinha.
-- [ ] cria válida (`name`, `members`, nasce `open`)
-- [ ] `members` vazio levanta
-- [ ] `add_purchase` acumula
-- [ ] `balances` / `settlement` refletem as compras
-- [ ] `close!` muda status e grava `closed_at`
-- [ ] `add_purchase` após `close!` levanta
-- [ ] `close!` duas vezes levanta
-- [ ] revisado por Claude
+- [x] cria válida (`name`, `members`, nasce `open`)
+- [x] `members` vazio levanta
+- [x] `add_purchase` acumula
+- [x] `add_purchase` de quem não é membro levanta
+- [x] `balances` inclui membro sem movimento (`Money.zero`)
+- [x] `balances` / `settlement` refletem as compras
+- [x] `remove_purchase`
+- [x] `close!` muda status e grava `closed_at`
+- [x] `add_purchase` após `close!` levanta
+- [x] `close!` duas vezes levanta
+- [ ] revisado por Pedro
 
-### M8 — `JsonStore` ⬜
+### M8 — `JsonStore` ✅
 Conceito: Repository; domínio não conhece JSON. Guarda `people` + lista plana
 de `tabs` (sem "conta atual").
-- [ ] arquivo inexistente → estado vazio (`people: []`, `tabs: []`)
-- [ ] round-trip `save` → `load` equivalente
-- [ ] várias `Tab`s simultâneas (uma aberta, uma fechada) sobrevivem com `member_ids`/`status` corretos
-- [ ] nota itemizada sobrevive ao round-trip
-- [ ] `Tab` fechada mantém `closed_at`
-- [ ] revisado por Claude
+- [x] arquivo inexistente → estado vazio (`people: []`, `tabs: []`)
+- [x] round-trip `save` → `load` equivalente
+- [x] várias `Tab`s simultâneas (uma aberta, uma fechada) sobrevivem com `member_ids`/`status` corretos
+- [x] nota itemizada sobrevive ao round-trip
+- [x] `Tab` fechada mantém `closed_at`
+- [x] escrita atômica (`.tmp` + rename) e backup `.bak` do anterior
+- [ ] revisado por Pedro
 
-### M9 — Sinatra + ERB ⬜
+### M9 — Sinatra + ERB ✅
 Conceito: web como mecanismo de entrega; rotas finas; sem "conta atual" única.
-- [ ] `GET /` — lista `Tab`s abertas + form "nova conta" (nome + seleção de membros)
-- [ ] `POST /people` (era `/roommates`)
-- [ ] `POST /tabs` (cria conta: `name`, `member_ids[]`)
-- [ ] `GET /tabs/:id` — detalhe (membros, compras por data, plano de transferências, botão fechar se `open?`)
-- [ ] `POST /tabs/:id/purchases` (payer, date, N itens)
-- [ ] `POST /tabs/:id/purchases/:purchase_id/delete`
-- [ ] `POST /tabs/:id/close` (só arquiva, não abre outra)
-- [ ] `GET /tabs` (histórico — todas, abertas e fechadas)
-- [ ] views (`index.erb`, `tab.erb`, `tabs.erb`) + CSS
-- [ ] revisado por Claude
+- [x] `GET /` — lista `Tab`s abertas + form "nova conta" (nome + seleção de membros)
+- [x] `POST /people` (era `/roommates`)
+- [x] `POST /tabs` (cria conta: `name`, `member_ids[]`)
+- [x] `GET /tabs/:id` — detalhe (membros, compras por data, plano de transferências, botão fechar se `open?`)
+- [x] `POST /tabs/:id/purchases` (payer, date, N itens)
+- [x] `POST /tabs/:id/purchases/:purchase_id/delete`
+- [x] `POST /tabs/:id/close` (só arquiva, não abre outra)
+- [x] `GET /tabs` (histórico — todas, abertas e fechadas)
+- [x] views (`layout.erb`, `index.erb`, `tab.erb`, `tabs.erb`, `erro.erb`) + CSS mobile-first
+- [x] acesso pelo celular na rede local (`bind 0.0.0.0`, URL impressa ao subir)
+- [ ] revisado por Pedro
 
-### M10 — Acabamento ⬜
-- [ ] validações de formulário + mensagens
-- [ ] checklist "marcar transferência como paga" (opcional)
-- [ ] botão "duplicar conta" (copia `name` + `members` pro form de criação)
-- [ ] casos-limite (nota só do comprador, `Tab` com 1 membro, fechar `Tab` vazia, 2 `Tab`s abertas não se misturam)
-- [ ] `web_test.rb` com `rack-test`
-- [ ] teste ponta-a-ponta do plano (Verification) passa
-- [ ] revisado por Claude
+### M10 — Acabamento ✅
+- [x] validações de formulário + mensagens (422 com página de erro, nada é gravado)
+- [x] valor aceita `12`, `12,5`, `12,50`, `12.50`, `R$ 1.234,56`
+- [ ] checklist "marcar transferência como paga" (fora; só se o uso pedir)
+- [x] botão "duplicar conta" (copia `name` + `members` pro form de criação)
+- [x] casos-limite (`Tab` com 1 membro, fechar `Tab` vazia, 2 `Tab`s abertas não se misturam)
+- [x] `web_test.rb` com `rack-test`
+- [x] teste ponta-a-ponta com servidor real: cadastro, compra, acesso pelo IP da rede, reinício preserva dados, fechar bloqueia compra
+- [x] `iniciar.bat` + `README.md` (firewall, atalho na inicialização, backup)
+- [ ] revisado por Pedro
+
+### Rodada 2 — pedidos depois do uso 🟨
+- [x] pessoas: página `/people`, renomear (vale em todas as contas) e excluir quem não está em conta
+- [x] editar compra (`Tab#replace_purchase` + `GET .../edit` e `POST .../:purchase_id`)
+- [x] form de compra virou partial (`_compra_form.erb`), usado na criação e na edição
+- [x] botão "×" para remover item; linha de item vazia é ignorada
+- [x] não deixa desmarcar o último participante de um item (aviso em balão)
+- [ ] testar no celular: "×", aviso do último participante, editar compra
+- [ ] NFC-e por QR code (Sefaz-SE): spike com link real → `NfceReader` → form pré-preenchido
 
 ---
 
 ## Decisões e convenções
 
 - **TDD sempre:** Red → Green → Refactor. Um caso de teste por vez.
-- **Pedro escreve todo o código.** Claude dá conceito, interface, lista de casos e revisão.
+- ~~**Pedro escreve todo o código.**~~ Valeu até o M6. **Em 2026-11-28** Pedro priorizou a pós
+  em dados e a busca de vaga, e pediu que Claude terminasse o app (M7–M10) para uso diário.
+- **Uso (2026-11-28):** app roda no PC, celular acessa pelo Wi-Fi de casa. JSON local basta;
+  sem deploy, sem login.
 - **Dinheiro:** sempre centavos `Integer`, nunca `Float`.
 - **Value objects** (`Money`, `Transfer`) são imutáveis (`freeze`) e comparados por valor.
 - **Testes:** Minitest. `rerun` não funciona no Ruby 4.0/Windows — roda na mão com
@@ -202,3 +224,5 @@ Conceito: web como mecanismo de entrega; rotas finas; sem "conta atual" única.
 | 2026-09-21 | M4 `Purchase` concluído e revisado (38 runs, 57 assertions): `total` via `sum` com seed `Money.zero`, `shares` via `reduce`+`merge` com bloco, `participants` via `flat_map`+`uniq` (dedup por `eql?`/`hash` do `Person`, payoff do M2). Só validado `items` vazio — mesma lógica YAGNI do M3 pra `payer`/`date`/`store`. | M5 `Ledger`, ciclo 1. |
 | 2026-09-28 | M5 `Ledger` concluído e revisado (45 runs, 65 assertions): `balances` via crédito (payer ganha `total`) menos débito (`shares` negados), mesclados com `merge`+bloco; `people` via `map`+`flat_map`+`uniq`. Cinco cenários testados, incluindo "pombo-correio" (prova concreta da ideia central do projeto) e nota de mercado itemizada. | M6 `Transfer`+`Settlement`, ciclo 1. |
 | 2026-10-07 | M6 `Transfer` + `Settlement` concluído e revisado (suíte verde). `Transfer` virou value object de verdade: `==` por campo (bug de `=` no lugar de `==` achado e corrigido), `eql?`/`hash` testados via busca em Hash, `freeze`. `Settlement`: guloso com cópia rasa segura (`Money` imutável), guard clause no `initialize` (soma ≠ zero → `ArgumentError`, evita loop infinito), `sum(Money.zero)` em vez de `reduce(:+)` (pegou o caso `{}`). Decisões de nomes e de `dup` anotadas. | M7 `Tab`, ciclo 1. |
+| 2026-11-28 | Mudança de estratégia: Claude implementou M7–M10. `Tab` (validação de membros, `balances` com todos os membros, `close!`), `JsonStore` (escrita atômica + `.bak`), app Sinatra com 5 views e CSS mobile-first, `iniciar.bat`, `README.md`. 90 runs, 152 assertions. Testado com servidor real pelo IP da rede. | Pedro: liberar firewall (README), usar e anotar o que faltar. |
+| 2026-11-28 | Rodada 2, itens 1–3: renomear/excluir pessoa, editar compra, remover item, trava do último participante. 102 runs, 180 assertions. | Spike NFC-e SE com link de QR real. |
