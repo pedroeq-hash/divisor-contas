@@ -4,6 +4,7 @@ require "sinatra"
 require "securerandom"
 require "socket"
 require "json_store"
+require "nfce_reader"
 
 set :bind, "0.0.0.0"
 set :port, 4567
@@ -177,6 +178,31 @@ post "/tabs/:id/purchases" do
     falhar(erro.message, "/tabs/#{params[:id]}")
   end
   redirect "/tabs/#{params[:id]}"
+end
+
+# Lê a NFC-e pelo link do QR e devolve a página da conta com o form preenchido (não grava nada)
+post "/tabs/:id/nfce" do
+  @tab = achar_tab(estado, params[:id])
+  falhar("A conta está fechada.", "/tabs/#{@tab.id}") if @tab.closed?
+  unless NfceReader.url_permitida?(params[:url])
+    falhar("Este link não é de uma NFC-e de Sergipe. Por enquanto só leio notas da Sefaz-SE.", "/tabs/#{@tab.id}")
+  end
+
+  begin
+    nota = NfceReader.parse(NfceReader.fetch(params[:url].to_s))
+  rescue NfceReader::Erro => erro
+    falhar("Não consegui ler esta nota: #{erro.message} Tente de novo ou lance na mão.", "/tabs/#{@tab.id}")
+  end
+
+  todos = @tab.members.map(&:id)
+  @rascunho = { payer_id: nil, date: nota[:date] || Date.today, store: nota[:store],
+                items: nota[:items].map { |i| i.merge(participant_ids: todos) } }
+  soma = nota[:items].sum(Money.zero) { |i| i[:amount] }
+  if nota[:total] && nota[:total] != soma
+    @aviso_nota = "Os itens somam #{soma}, mas o valor pago foi #{nota[:total]} (desconto ou acréscimo). Ajuste algum item antes de lançar."
+  end
+  @nota_lida = true
+  erb :tab
 end
 
 get "/tabs/:id/purchases/:purchase_id/edit" do

@@ -158,6 +158,16 @@ label.check { position: relative; }
   flex-direction: column;
   gap: 8px;
 }
+.ler-nota { margin: 0 0 16px; }
+.ler-nota form { margin-top: 10px; }
+.foto { display: block; color: var(--destaque); font-size: 1rem; }
+.nota-lida {
+  padding: 10px 12px;
+  border-left: 4px solid var(--destaque);
+  background: var(--superficie);
+  border-radius: 8px;
+}
+
 .acoes-compra { display: flex; gap: 8px; margin-top: 8px; }
 .acoes-compra form { margin: 0; }
 

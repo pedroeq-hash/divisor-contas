@@ -33,6 +33,27 @@
 <% if @tab.open? %>
 <section>
   <h2 id="nova-compra">Nova compra</h2>
+
+  <% if @nota_lida %>
+    <p class="nota-lida">Nota lida. Confira os itens, escolha quem pagou e desmarque quem não participa de cada item.</p>
+    <% if @aviso_nota %><p class="erro"><%= h @aviso_nota %></p><% end %>
+  <% else %>
+    <details class="ler-nota">
+      <summary>Ler nota fiscal (QR code)</summary>
+      <form method="post" action="/tabs/<%= h @tab.id %>/nfce" id="form-nota">
+        <label class="botao secundario foto">
+          Fotografar o QR da nota
+          <input type="file" accept="image/*" capture="environment" id="foto-qr" hidden>
+        </label>
+        <p class="sutil" id="status-qr" role="status"></p>
+        <label>Ou cole o link do QR
+          <input name="url" id="url-qr" inputmode="url" placeholder="https://nfce.sefaz.se.gov.br/...">
+        </label>
+        <button class="secundario">Ler nota</button>
+      </form>
+    </details>
+  <% end %>
+
   <%= form_compra(@tab, action: "/tabs/#{@tab.id}/purchases", rascunho: @rascunho || rascunho_vazio(@tab), botao: "Lançar compra") %>
 </section>
 <% end %>
@@ -75,3 +96,62 @@
     </form>
   <% end %>
 </section>
+
+<script>
+  (function () {
+    var foto = document.getElementById("foto-qr");
+    if (!foto) return;
+    var status = document.getElementById("status-qr");
+    var campo = document.getElementById("url-qr");
+    var form = document.getElementById("form-nota");
+
+    // Carrega o jsQR só quando precisa, para a página não depender da internet
+    function carregarJsQR(pronto) {
+      if (window.jsQR) return pronto();
+      var s = document.createElement("script");
+      s.src = "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js";
+      s.onload = pronto;
+      s.onerror = function () { status.textContent = "Sem internet para ler o QR. Cole o link abaixo."; };
+      document.head.appendChild(s);
+    }
+
+    // Tenta em alguns tamanhos: foto grande demais costuma atrapalhar a leitura
+    function lerQR(imagem) {
+      var tamanhos = [1600, 1000, 600];
+      for (var i = 0; i < tamanhos.length; i++) {
+        var escala = Math.min(1, tamanhos[i] / Math.max(imagem.width, imagem.height));
+        var canvas = document.createElement("canvas");
+        canvas.width = Math.round(imagem.width * escala);
+        canvas.height = Math.round(imagem.height * escala);
+        var ctx = canvas.getContext("2d");
+        ctx.drawImage(imagem, 0, 0, canvas.width, canvas.height);
+        var pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        var achado = jsQR(pixels.data, pixels.width, pixels.height, { inversionAttempts: "attemptBoth" });
+        if (achado) return achado.data;
+      }
+      return null;
+    }
+
+    foto.addEventListener("change", function () {
+      var arquivo = foto.files[0];
+      if (!arquivo) return;
+      status.textContent = "Lendo o QR...";
+      carregarJsQR(function () {
+        var imagem = new Image();
+        imagem.onload = function () {
+          var link = lerQR(imagem);
+          URL.revokeObjectURL(imagem.src);
+          if (link) {
+            campo.value = link;
+            status.textContent = "QR lido. Buscando a nota na Sefaz...";
+            form.submit();
+          } else {
+            status.textContent = "Não achei o QR na foto. Tente mais perto, com o QR inteiro e nítido, ou cole o link.";
+          }
+          foto.value = "";
+        };
+        imagem.src = URL.createObjectURL(arquivo);
+      });
+    });
+  })();
+</script>

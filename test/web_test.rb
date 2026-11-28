@@ -119,6 +119,56 @@ class WebTest < Minitest::Test
     assert_equal 1, STORE.load[:tabs].first.purchases.first.items.size
   end
 
+  URL_NFCE = "https://nfce.sefaz.se.gov.br/portal/consultarNFCe.jsp?p=2800|2|1|1|ABC".freeze
+
+  # Troca NfceReader.fetch pela fixture durante o bloco (sem rede nos testes)
+  def com_sefaz_falsa(html = File.binread(File.join(__dir__, "fixtures", "nfce_se.html")))
+    original = NfceReader.method(:fetch)
+    pedidos = []
+    NfceReader.define_singleton_method(:fetch) { |url, **| pedidos << url; html }
+    yield pedidos
+  ensure
+    NfceReader.define_singleton_method(:fetch, original)
+  end
+
+  def test_ler_nota_preenche_o_form_com_os_itens
+    ana, bia = criar_pessoas("Ana", "Bia")
+    tab = criar_tab("Casa", [ana, bia])
+
+    com_sefaz_falsa do |pedidos|
+      post "/tabs/#{tab.id}/nfce", url: URL_NFCE
+      assert_equal [URL_NFCE], pedidos
+    end
+
+    assert last_response.ok?, last_response.body
+    corpo = last_response.body
+    assert_includes corpo, "COMERCIAL RIO CLARO LTDA"
+    assert_includes corpo, "LEITE NATIVILLE DESNATADO 1L"
+    assert_includes corpo, 'value="R$ 18,99"'
+    assert_includes corpo, 'value="2026-11-26"'
+    assert_empty STORE.load[:tabs].first.purchases, "ler a nota não lança a compra sozinho"
+  end
+
+  def test_ler_nota_de_outro_site_da_erro_sem_buscar
+    ana, = criar_pessoas("Ana")
+    tab = criar_tab("Casa", [ana])
+
+    com_sefaz_falsa do |pedidos|
+      post "/tabs/#{tab.id}/nfce", url: "https://exemplo.com/nota"
+      assert_empty pedidos
+    end
+    assert_equal 422, last_response.status
+  end
+
+  def test_nota_ilegivel_da_erro
+    ana, = criar_pessoas("Ana")
+    tab = criar_tab("Casa", [ana])
+
+    com_sefaz_falsa("<html>fora do ar</html>") { post "/tabs/#{tab.id}/nfce", url: URL_NFCE }
+    assert_equal 422, last_response.status
+    assert_includes last_response.body, "lance na mão"
+  end
+
   def test_pagina_inicial_abre_vazia
     get "/"
     assert last_response.ok?

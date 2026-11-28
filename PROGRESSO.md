@@ -22,9 +22,9 @@ Acompanhamento do roteiro. Plano completo em
 
 ## Agora
 
-- **Status:** em uso. Rodada 2 em andamento: itens 1–3 prontos (102 testes verdes).
+- **Status:** em uso. Rodada 2 pronta no servidor (112 testes verdes).
 - **Como usar:** `iniciar.bat` e o endereço que aparece na janela (ver `README.md`).
-- **Próximo passo:** spike da NFC-e de Sergipe. Falta um link de QR de nota real do Pedro.
+- **Próximo passo:** Pedro testar no celular o que só roda no navegador (lista na Rodada 2).
 - **Bloqueios:** `rerun` não funciona no Ruby 4.0/Windows; usar `t` = `bundle exec rake test` na mão.
 
 ---
@@ -177,8 +177,11 @@ Conceito: web como mecanismo de entrega; rotas finas; sem "conta atual" única.
 - [x] form de compra virou partial (`_compra_form.erb`), usado na criação e na edição
 - [x] botão "×" para remover item; linha de item vazia é ignorada
 - [x] não deixa desmarcar o último participante de um item (aviso em balão)
-- [ ] testar no celular: "×", aviso do último participante, editar compra
-- [ ] NFC-e por QR code (Sefaz-SE): spike com link real → `NfceReader` → form pré-preenchido
+- [x] NFC-e por QR code (Sefaz-SE): página vem pronta do servidor, sem captcha.
+      `NfceReader` (regex sobre o layout nacional, sem gem nova) + `POST /tabs/:id/nfce`
+      preenche o form sem gravar; só aceita hosts da Sefaz-SE; avisa se itens ≠ valor pago
+- [x] leitura testada com a nota real (servidor + HTTPS) e com fixture anonimizada
+- [ ] testar no celular: "×", aviso do último participante, editar compra, foto do QR
 
 ---
 
@@ -226,3 +229,4 @@ Conceito: web como mecanismo de entrega; rotas finas; sem "conta atual" única.
 | 2026-10-07 | M6 `Transfer` + `Settlement` concluído e revisado (suíte verde). `Transfer` virou value object de verdade: `==` por campo (bug de `=` no lugar de `==` achado e corrigido), `eql?`/`hash` testados via busca em Hash, `freeze`. `Settlement`: guloso com cópia rasa segura (`Money` imutável), guard clause no `initialize` (soma ≠ zero → `ArgumentError`, evita loop infinito), `sum(Money.zero)` em vez de `reduce(:+)` (pegou o caso `{}`). Decisões de nomes e de `dup` anotadas. | M7 `Tab`, ciclo 1. |
 | 2026-11-28 | Mudança de estratégia: Claude implementou M7–M10. `Tab` (validação de membros, `balances` com todos os membros, `close!`), `JsonStore` (escrita atômica + `.bak`), app Sinatra com 5 views e CSS mobile-first, `iniciar.bat`, `README.md`. 90 runs, 152 assertions. Testado com servidor real pelo IP da rede. | Pedro: liberar firewall (README), usar e anotar o que faltar. |
 | 2026-11-28 | Rodada 2, itens 1–3: renomear/excluir pessoa, editar compra, remover item, trava do último participante. 102 runs, 180 assertions. | Spike NFC-e SE com link de QR real. |
+| 2026-11-28 | Rodada 2, item 4: leitura de NFC-e de Sergipe pelo QR (foto com jsQR no navegador ou link colado) pré-preenche a compra. 112 runs, 211 assertions. | Pedro testar no celular. |
