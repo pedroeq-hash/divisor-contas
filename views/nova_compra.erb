@@ -1,0 +1,104 @@
+<%= topo(voltar: "/tabs/#{@tab.id}", contexto: "Conta #{@tab.name}", titulo: "Nova compra") %>
+
+<main class="conteudo com-rodape">
+  <% if @nota_lida %>
+    <div class="aviso-caixa aviso-ok" role="status">
+      <%= icone(:ok) %>
+      <div>
+        <strong>Nota lida: <%= @rascunho[:items].size %> <%= @rascunho[:items].size == 1 ? "item" : "itens" %></strong>
+        <span>Escolha quem pagou e desmarque quem não participa de cada item.</span>
+      </div>
+    </div>
+    <% if @aviso_nota %>
+      <div class="aviso-caixa aviso-atencao" role="status"><%= icone(:alerta) %><span><%= h @aviso_nota %></span></div>
+    <% end %>
+  <% else %>
+    <section class="caixa leitor">
+      <div>
+        <strong>Tem nota fiscal?</strong>
+        <span class="sutil">O app preenche loja, data e itens pela NFC-e.</span>
+      </div>
+      <form method="post" action="/tabs/<%= h @tab.id %>/nfce" id="form-nota">
+        <div class="dois-botoes">
+          <label class="botao secundario">
+            <%= icone(:camera, tamanho: 20) %>Foto do QR
+            <input type="file" accept="image/*" capture="environment" id="foto-qr" hidden>
+          </label>
+          <button type="button" class="botao neutro" id="mostrar-link"><%= icone(:link, tamanho: 20) %>Colar link</button>
+        </div>
+        <div class="campo-link" id="campo-link" hidden>
+          <input name="url" id="url-qr" inputmode="url" placeholder="https://nfce.sefaz.se.gov.br/..." aria-label="Link do QR da nota">
+          <button class="botao">Ler</button>
+        </div>
+        <p class="sutil" id="status-qr" role="status"></p>
+      </form>
+    </section>
+  <% end %>
+
+  <%= form_compra(@tab, action: "/tabs/#{@tab.id}/purchases", rascunho: @rascunho || rascunho_vazio(@tab), botao: "Lançar compra") %>
+</main>
+
+<% unless @nota_lida %>
+<script>
+  (function () {
+    var foto = document.getElementById("foto-qr");
+    var status = document.getElementById("status-qr");
+    var campo = document.getElementById("url-qr");
+    var form = document.getElementById("form-nota");
+
+    document.getElementById("mostrar-link").addEventListener("click", function () {
+      document.getElementById("campo-link").hidden = false;
+      campo.focus();
+    });
+
+    // Carrega o jsQR só quando precisa, para a página não depender da internet
+    function carregarJsQR(pronto) {
+      if (window.jsQR) return pronto();
+      var s = document.createElement("script");
+      s.src = "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js";
+      s.onload = pronto;
+      s.onerror = function () { status.textContent = "Sem internet para ler o QR. Use \"Colar link\"."; };
+      document.head.appendChild(s);
+    }
+
+    // Tenta em alguns tamanhos: foto grande demais costuma atrapalhar a leitura
+    function lerQR(imagem) {
+      var tamanhos = [1600, 1000, 600];
+      for (var i = 0; i < tamanhos.length; i++) {
+        var escala = Math.min(1, tamanhos[i] / Math.max(imagem.width, imagem.height));
+        var canvas = document.createElement("canvas");
+        canvas.width = Math.round(imagem.width * escala);
+        canvas.height = Math.round(imagem.height * escala);
+        var ctx = canvas.getContext("2d");
+        ctx.drawImage(imagem, 0, 0, canvas.width, canvas.height);
+        var pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        var achado = jsQR(pixels.data, pixels.width, pixels.height, { inversionAttempts: "attemptBoth" });
+        if (achado) return achado.data;
+      }
+      return null;
+    }
+
+    foto.addEventListener("change", function () {
+      var arquivo = foto.files[0];
+      if (!arquivo) return;
+      status.textContent = "Lendo o QR...";
+      carregarJsQR(function () {
+        var imagem = new Image();
+        imagem.onload = function () {
+          var link = lerQR(imagem);
+          URL.revokeObjectURL(imagem.src);
+          if (link) {
+            campo.value = link;
+            status.textContent = "QR lido. Buscando a nota na Sefaz...";
+            form.submit();
+          } else {
+            status.textContent = "Não achei o QR na foto. Tente mais perto, com o QR inteiro e nítido, ou use \"Colar link\".";
+          }
+          foto.value = "";
+        };
+        imagem.src = URL.createObjectURL(arquivo);
+      });
+    });
+  })();
+</script>
+<% end %>

@@ -1,157 +1,108 @@
-<section>
-  <h1><%= h @tab.name %> <% if @tab.closed? %><span class="selo">fechada</span><% end %></h1>
-  <p class="sutil">
-    Total: <%= h @tab.total %> · <%= @tab.purchases.size %> compra(s)
-    <% if @tab.closed? %> · fechada em <%= data_br(@tab.closed_at) %><% end %>
-  </p>
-</section>
+<%= topo(voltar: @tab.open? ? "/" : "/tabs", contexto: "Conta", titulo: @tab.name,
+          menu: erb(:_menu_conta, layout: false)) %>
 
-<section>
-  <h2>Quem paga quem</h2>
-  <% if @tab.transfers.empty? %>
-    <p class="vazio">Tudo quite.</p>
-  <% else %>
-    <ul class="transferencias">
-      <% @tab.transfers.each do |t| %>
-        <li><strong><%= h t.from %></strong> paga <strong><%= h t.amount %></strong> para <strong><%= h t.to %></strong></li>
-      <% end %>
-    </ul>
-  <% end %>
-  <details>
-    <summary>Saldo de cada um</summary>
-    <ul class="saldos">
-      <% @tab.balances.sort_by { |_, v| -v.cents }.each do |pessoa, saldo| %>
-        <li class="<%= saldo.positive? ? 'credor' : (saldo.negative? ? 'devedor' : '') %>">
-          <%= h pessoa %>
-          <span><%= saldo.positive? ? "recebe #{h saldo}" : (saldo.negative? ? "deve #{h(-saldo)}" : "quite") %></span>
-        </li>
-      <% end %>
-    </ul>
-  </details>
-</section>
+<main class="conteudo <%= 'com-rodape' if @tab.open? %>">
+  <div class="total-conta">
+    <span class="sutil">Total da conta</span>
+    <strong><%= h @tab.total %></strong>
+    <span class="sutil"><%= @tab.purchases.size %> <%= @tab.purchases.size == 1 ? "compra" : "compras" %> · <%= h @tab.members.map(&:name).join(", ") %></span>
+    <% if @tab.closed? %>
+      <span class="selo selo-neutro">Fechada em <%= data_br(@tab.closed_at) %></span>
+    <% end %>
+  </div>
 
-<% if @tab.open? %>
-<section>
-  <h2 id="nova-compra">Nova compra</h2>
-
-  <% if @nota_lida %>
-    <p class="nota-lida">Nota lida. Confira os itens, escolha quem pagou e desmarque quem não participa de cada item.</p>
-    <% if @aviso_nota %><p class="erro"><%= h @aviso_nota %></p><% end %>
-  <% else %>
-    <details class="ler-nota">
-      <summary>Ler nota fiscal (QR code)</summary>
-      <form method="post" action="/tabs/<%= h @tab.id %>/nfce" id="form-nota">
-        <label class="botao secundario foto">
-          Fotografar o QR da nota
-          <input type="file" accept="image/*" capture="environment" id="foto-qr" hidden>
-        </label>
-        <p class="sutil" id="status-qr" role="status"></p>
-        <label>Ou cole o link do QR
-          <input name="url" id="url-qr" inputmode="url" placeholder="https://nfce.sefaz.se.gov.br/...">
-        </label>
-        <button class="secundario">Ler nota</button>
-      </form>
-    </details>
-  <% end %>
-
-  <%= form_compra(@tab, action: "/tabs/#{@tab.id}/purchases", rascunho: @rascunho || rascunho_vazio(@tab), botao: "Lançar compra") %>
-</section>
-<% end %>
-
-<section>
-  <h2>Compras</h2>
-  <% if @tab.purchases.empty? %>
-    <p class="vazio">Nenhuma compra lançada.</p>
-  <% end %>
-  <% @tab.purchases.sort_by(&:date).reverse.each do |c| %>
-    <article class="compra">
-      <header>
-        <strong><%= h c.total %></strong>
-        <span class="sutil"><%= data_br(c.date) %> · pago por <%= h c.payer %><%= " · #{h c.store}" if c.store %></span>
-      </header>
-      <ul>
-        <% c.items.each do |i| %>
-          <li><%= h i.description %>: <%= h i.amount %> <span class="sutil">(<%= h i.participants.map(&:name).join(", ") %>)</span></li>
+  <section>
+    <h2 class="rotulo-secao">Para quitar</h2>
+    <% if @tab.transfers.empty? %>
+      <p class="caixa vazio"><%= @tab.purchases.empty? ? "Nenhuma compra ainda." : "Tudo quite." %></p>
+    <% else %>
+      <ul class="lista">
+        <% @tab.transfers.each do |t| %>
+          <li class="transferencia">
+            <strong><%= h t.from %></strong>
+            <span class="sutil" role="img" aria-label="paga para"><%= icone(:seta, tamanho: 18) %></span>
+            <strong class="estica"><%= h t.to %></strong>
+            <strong class="valor"><%= h t.amount %></strong>
+          </li>
         <% end %>
       </ul>
-      <% if @tab.open? %>
-        <div class="acoes-compra">
-          <a class="botao secundario pequeno" href="/tabs/<%= h @tab.id %>/purchases/<%= h c.id %>/edit">Editar</a>
-          <form method="post" action="/tabs/<%= h @tab.id %>/purchases/<%= h c.id %>/delete"
-                onsubmit="return confirm('Apagar esta compra?')">
-            <button class="perigo pequeno">Apagar</button>
-          </form>
+    <% end %>
+  </section>
+
+  <section>
+    <h2 class="rotulo-secao">Saldos</h2>
+    <div class="saldos">
+      <% @tab.balances.sort_by { |_, v| -v.cents }.each do |pessoa, saldo| %>
+        <% tipo = saldo.positive? ? "recebe" : (saldo.negative? ? "deve" : "quite") %>
+        <div class="saldo saldo-<%= tipo %>">
+          <strong><%= h pessoa %></strong>
+          <span><%= tipo %></span>
+          <strong class="valor"><%= saldo.zero? ? "R$ 0,00" : h(saldo.negative? ? -saldo : saldo) %></strong>
         </div>
       <% end %>
-    </article>
-  <% end %>
-</section>
+    </div>
+  </section>
 
-<section class="acoes">
-  <a class="botao secundario" href="/?dup=<%= h @tab.id %>">Duplicar conta</a>
-  <% if @tab.open? %>
-    <form method="post" action="/tabs/<%= h @tab.id %>/close"
-          onsubmit="return confirm('Fechar a conta? Ela vai para o histórico e não aceita mais compras.')">
-      <button class="perigo">Fechar conta</button>
+  <section>
+    <h2 class="rotulo-secao">Compras</h2>
+    <% if @tab.purchases.empty? %>
+      <p class="caixa vazio">Nenhuma compra lançada.</p>
+    <% else %>
+      <ul class="lista">
+        <% @tab.purchases.sort_by(&:date).reverse.each do |c| %>
+          <li>
+            <% if @tab.open? %>
+              <a class="linha-compra" href="/tabs/<%= h @tab.id %>/purchases/<%= h c.id %>/edit">
+            <% else %>
+              <div class="linha-compra">
+            <% end %>
+              <span class="estica">
+                <strong class="corta"><%= h(c.store || c.items.first.description) %></strong>
+                <span class="sutil"><%= dia_mes(c.date) %> · pago por <%= h c.payer %> · <%= c.items.size %> <%= c.items.size == 1 ? "item" : "itens" %></span>
+              </span>
+              <strong class="valor"><%= h c.total %></strong>
+            <% if @tab.open? %>
+                <span class="sutil"><%= icone(:seguir, tamanho: 18) %></span>
+              </a>
+            <% else %>
+              </div>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  </section>
+</main>
+
+<% if @tab.open? %>
+  <footer class="rodape-fixo">
+    <a class="botao largo" href="/tabs/<%= h @tab.id %>/purchases/new"><%= icone(:mais, tamanho: 20) %>Nova compra</a>
+  </footer>
+
+  <dialog id="dialogo-fechar" class="folha" aria-labelledby="titulo-fechar">
+    <form method="post" action="/tabs/<%= h @tab.id %>/close">
+      <h2 id="titulo-fechar">Fechar a conta <%= h @tab.name %>?</h2>
+      <p class="sutil">
+        Ela vai para o histórico e não aceita mais compras.
+        <% unless @tab.transfers.empty? %>Ainda <%= @tab.transfers.size == 1 ? "falta 1 transferência" : "faltam #{@tab.transfers.size} transferências" %> para quitar.<% end %>
+      </p>
+      <div class="dois-botoes">
+        <button type="button" class="botao secundario" data-fechar-dialogo>Cancelar</button>
+        <button class="botao perigo-cheio">Fechar conta</button>
+      </div>
     </form>
-  <% end %>
-</section>
+  </dialog>
 
-<script>
-  (function () {
-    var foto = document.getElementById("foto-qr");
-    if (!foto) return;
-    var status = document.getElementById("status-qr");
-    var campo = document.getElementById("url-qr");
-    var form = document.getElementById("form-nota");
-
-    // Carrega o jsQR só quando precisa, para a página não depender da internet
-    function carregarJsQR(pronto) {
-      if (window.jsQR) return pronto();
-      var s = document.createElement("script");
-      s.src = "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js";
-      s.onload = pronto;
-      s.onerror = function () { status.textContent = "Sem internet para ler o QR. Cole o link abaixo."; };
-      document.head.appendChild(s);
-    }
-
-    // Tenta em alguns tamanhos: foto grande demais costuma atrapalhar a leitura
-    function lerQR(imagem) {
-      var tamanhos = [1600, 1000, 600];
-      for (var i = 0; i < tamanhos.length; i++) {
-        var escala = Math.min(1, tamanhos[i] / Math.max(imagem.width, imagem.height));
-        var canvas = document.createElement("canvas");
-        canvas.width = Math.round(imagem.width * escala);
-        canvas.height = Math.round(imagem.height * escala);
-        var ctx = canvas.getContext("2d");
-        ctx.drawImage(imagem, 0, 0, canvas.width, canvas.height);
-        var pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
-        var achado = jsQR(pixels.data, pixels.width, pixels.height, { inversionAttempts: "attemptBoth" });
-        if (achado) return achado.data;
-      }
-      return null;
-    }
-
-    foto.addEventListener("change", function () {
-      var arquivo = foto.files[0];
-      if (!arquivo) return;
-      status.textContent = "Lendo o QR...";
-      carregarJsQR(function () {
-        var imagem = new Image();
-        imagem.onload = function () {
-          var link = lerQR(imagem);
-          URL.revokeObjectURL(imagem.src);
-          if (link) {
-            campo.value = link;
-            status.textContent = "QR lido. Buscando a nota na Sefaz...";
-            form.submit();
-          } else {
-            status.textContent = "Não achei o QR na foto. Tente mais perto, com o QR inteiro e nítido, ou cole o link.";
-          }
-          foto.value = "";
-        };
-        imagem.src = URL.createObjectURL(arquivo);
+  <script>
+    (function () {
+      var dialogo = document.getElementById("dialogo-fechar");
+      document.querySelector("[data-abrir='dialogo-fechar']").addEventListener("click", function () {
+        this.closest("details").open = false;
+        if (dialogo.showModal) dialogo.showModal();
+        else if (confirm("Fechar a conta? Ela vai para o histórico e não aceita mais compras.")) dialogo.querySelector("form").submit();
       });
-    });
-  })();
-</script>
+      dialogo.querySelector("[data-fechar-dialogo]").addEventListener("click", function () { dialogo.close(); });
+      dialogo.addEventListener("click", function (e) { if (e.target === dialogo) dialogo.close(); });
+    })();
+  </script>
+<% end %>

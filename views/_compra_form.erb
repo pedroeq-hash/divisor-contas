@@ -1,98 +1,151 @@
-<form method="post" action="<%= h action %>" class="form-compra">
-  <div class="duas">
-    <label>Quem pagou
-      <select name="payer_id" required>
-        <% tab.members.each do |m| %>
-          <option value="<%= h m.id %>" <%= "selected" if m.id == rascunho[:payer_id] %>><%= h m.name %></option>
-        <% end %>
-      </select>
-    </label>
-    <label>Data
+<% total_inicial = rascunho[:items].sum(Money.zero) { |i| i[:amount] || Money.zero } %>
+<form method="post" action="<%= h action %>" class="form-compra" id="form-compra">
+  <fieldset class="grupo">
+    <legend>Quem pagou</legend>
+    <div class="chips">
+      <% tab.members.each do |m| %>
+        <label class="chip chip-cheio">
+          <input type="radio" name="payer_id" value="<%= h m.id %>" required <%= "checked" if m.id == rascunho[:payer_id] %>>
+          <span><%= h m.name %></span>
+        </label>
+      <% end %>
+    </div>
+  </fieldset>
+
+  <div class="data-loja">
+    <label class="campo">
+      Data
       <input type="date" name="date" value="<%= rascunho[:date].iso8601 %>">
     </label>
+    <label class="campo">
+      Loja (opcional)
+      <input name="store" placeholder="Mercado, iFood..." value="<%= h rascunho[:store] %>" autocomplete="off">
+    </label>
   </div>
-  <label>Loja (opcional)
-    <input name="store" placeholder="Mercado, iFood..." value="<%= h rascunho[:store] %>">
-  </label>
 
-  <div class="itens">
-    <% rascunho[:items].each_with_index do |item, n| %>
-      <fieldset class="item">
-        <legend>Item</legend>
-        <button type="button" class="remover" aria-label="Remover item" title="Remover item">×</button>
-        <div class="duas">
-          <input name="items[<%= n %>][description]" placeholder="Descrição (opcional)" value="<%= h item[:description] %>">
-          <input name="items[<%= n %>][amount]" inputmode="decimal" placeholder="Valor, ex. 25,90"
-                 value="<%= h item[:amount] %>">
-        </div>
-        <div class="participantes">
-          <% tab.members.each do |m| %>
-            <label class="check">
-              <input type="checkbox" name="items[<%= n %>][participant_ids][]" value="<%= h m.id %>"
-                <%= "checked" if item[:participant_ids].include?(m.id) %>>
-              <%= h m.name %>
-            </label>
-          <% end %>
-        </div>
-      </fieldset>
-    <% end %>
-  </div>
-  <button type="button" class="secundario mais-item">+ item</button>
-  <button><%= h botao %></button>
+  <section class="itens">
+    <h2 class="rotulo-campo">Itens <span class="sutil">(<span class="contador-itens"><%= rascunho[:items].size %></span>)</span></h2>
+    <div class="lista-itens">
+      <% rascunho[:items].each_with_index do |item, n| %>
+        <fieldset class="item">
+          <div class="item-topo">
+            <span class="item-num">Item <%= n + 1 %></span>
+            <button type="button" class="botao-icone remover" aria-label="Remover item <%= n + 1 %>"><%= icone(:fechar, tamanho: 20) %></button>
+          </div>
+          <div class="item-campos">
+            <input name="items[<%= n %>][description]" placeholder="Descrição" value="<%= h item[:description] %>" aria-label="Descrição do item <%= n + 1 %>" autocomplete="off">
+            <input name="items[<%= n %>][amount]" class="valor" inputmode="decimal" placeholder="R$ 0,00" value="<%= h item[:amount] %>" aria-label="Valor do item <%= n + 1 %>" autocomplete="off">
+          </div>
+          <div class="chips">
+            <% tab.members.each do |m| %>
+              <label class="chip chip-pequeno">
+                <input type="checkbox" name="items[<%= n %>][participant_ids][]" value="<%= h m.id %>"
+                  <%= "checked" if item[:participant_ids].include?(m.id) %>>
+                <span><%= h m.name %></span>
+              </label>
+            <% end %>
+          </div>
+        </fieldset>
+      <% end %>
+    </div>
+    <button type="button" class="botao-tracejado mais-item"><%= icone(:mais, tamanho: 18) %>Adicionar item</button>
+  </section>
+
+  <% if apagar %>
+    <button type="submit" form="form-apagar-compra" class="botao perigo largo"><%= icone(:lixo, tamanho: 18) %>Apagar compra</button>
+  <% end %>
+
+  <footer class="rodape-fixo rodape-total">
+    <div class="total-vivo">
+      <span class="sutil">Total</span>
+      <strong class="total-ao-vivo"><%= h total_inicial %></strong>
+    </div>
+    <button class="botao"><%= h botao %></button>
+  </footer>
 </form>
+
+<% if apagar %>
+  <form id="form-apagar-compra" method="post" action="<%= h apagar %>" onsubmit="return confirm('Apagar esta compra?')"></form>
+<% end %>
 
 <script>
   (function () {
-    var form = document.currentScript.previousElementSibling;
-    var itens = form.querySelector(".itens");
-    var proximo = itens.querySelectorAll(".item").length;
+    var form = document.getElementById("form-compra");
+    var lista = form.querySelector(".lista-itens");
+    var proximo = lista.querySelectorAll(".item").length;
 
-    function atualizarRemover() {
-      var todos = itens.querySelectorAll(".item");
-      todos.forEach(function (item) { item.querySelector(".remover").hidden = todos.length === 1; });
+    function centavos(texto) {
+      var limpo = (texto || "").replace(/R\$|\s/g, "");
+      if (limpo.indexOf(",") >= 0) limpo = limpo.replace(/\./g, "").replace(",", ".");
+      var numero = parseFloat(limpo);
+      return isNaN(numero) || numero < 0 ? 0 : Math.round(numero * 100);
+    }
+
+    function reais(c) {
+      var inteiro = Math.floor(c / 100).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+      return "R$ " + inteiro + "," + String(c % 100).padStart(2, "0");
+    }
+
+    // Recalcula total, numeração e visibilidade do "×"
+    function atualizar() {
+      var itens = lista.querySelectorAll(".item");
+      var soma = 0;
+      itens.forEach(function (item, i) {
+        soma += centavos(item.querySelector(".valor").value);
+        item.querySelector(".item-num").textContent = "Item " + (i + 1);
+        var remover = item.querySelector(".remover");
+        remover.hidden = itens.length === 1;
+        remover.setAttribute("aria-label", "Remover item " + (i + 1));
+      });
+      form.querySelector(".total-ao-vivo").textContent = reais(soma);
+      form.querySelector(".contador-itens").textContent = itens.length;
     }
 
     function avisar(caixa) {
-      var antigo = form.querySelector(".aviso");
+      var antigo = form.querySelector(".balao");
       if (antigo) antigo.remove();
       var balao = document.createElement("div");
-      balao.className = "aviso";
+      balao.className = "balao";
       balao.setAttribute("role", "alert");
       balao.textContent = "Pelo menos uma pessoa precisa participar do item";
-      caixa.closest("label").appendChild(balao);
+      caixa.closest(".chip").appendChild(balao);
       var sumir = function () { balao.remove(); document.removeEventListener("pointerdown", sumir); };
       setTimeout(sumir, 2500);
       setTimeout(function () { document.addEventListener("pointerdown", sumir); }, 0);
     }
 
     form.querySelector(".mais-item").addEventListener("click", function () {
-      var novo = itens.querySelector(".item").cloneNode(true);
+      var novo = lista.querySelector(".item").cloneNode(true);
       novo.querySelectorAll("input").forEach(function (campo) {
         campo.name = campo.name.replace(/items\[\d+\]/, "items[" + proximo + "]");
         if (campo.type === "checkbox") campo.checked = true; else campo.value = "";
       });
       proximo++;
-      itens.appendChild(novo);
-      atualizarRemover();
+      lista.appendChild(novo);
+      atualizar();
       novo.querySelector("input").focus();
     });
 
-    itens.addEventListener("click", function (evento) {
-      if (!evento.target.classList.contains("remover")) return;
-      evento.target.closest(".item").remove();
-      atualizarRemover();
+    lista.addEventListener("click", function (evento) {
+      var botao = evento.target.closest(".remover");
+      if (!botao) return;
+      botao.closest(".item").remove();
+      atualizar();
     });
 
-    itens.addEventListener("change", function (evento) {
+    lista.addEventListener("input", function (evento) {
+      if (evento.target.classList.contains("valor")) atualizar();
+    });
+
+    lista.addEventListener("change", function (evento) {
       var caixa = evento.target;
       if (caixa.type !== "checkbox" || caixa.checked) return;
-      var marcadas = caixa.closest(".item").querySelectorAll("input[type=checkbox]:checked");
-      if (marcadas.length === 0) {
+      if (caixa.closest(".item").querySelectorAll("input[type=checkbox]:checked").length === 0) {
         caixa.checked = true;
         avisar(caixa);
       }
     });
 
-    atualizarRemover();
+    atualizar();
   })();
 </script>

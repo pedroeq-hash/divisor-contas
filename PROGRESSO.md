@@ -22,9 +22,10 @@ Acompanhamento do roteiro. Plano completo em
 
 ## Agora
 
-- **Status:** em uso. Rodada 2 pronta no servidor (112 testes verdes).
+- **Status:** em uso. Rodada 3 (redesenho, claro e escuro) pronta (116 testes verdes).
 - **Como usar:** `iniciar.bat` e o endereço que aparece na janela (ver `README.md`).
-- **Próximo passo:** Pedro testar no celular o que só roda no navegador (lista na Rodada 2).
+- **Próximo passo:** Pedro testar no celular, nos dois temas (lista na Rodada 3).
+- **Testes com servidor:** usar `PORT=4600` e `DIVISOR_DATA` no scratchpad; a 4567 é o servidor real do Pedro.
 - **Bloqueios:** `rerun` não funciona no Ruby 4.0/Windows; usar `t` = `bundle exec rake test` na mão.
 
 ---
@@ -183,6 +184,20 @@ Conceito: web como mecanismo de entrega; rotas finas; sem "conta atual" única.
 - [x] leitura testada com a nota real (servidor + HTTPS) e com fixture anonimizada
 - [ ] testar no celular: "×", aviso do último participante, editar compra, foto do QR
 
+### Rodada 3 — redesenho de UX/UI 🟨
+Design: https://claude.ai/artifact/9oi929Efx3FhBbTjBtuFbr (telas em claro e escuro).
+- [x] cabeçalho com contexto (voltar + "Conta"/"Conta Casa" + título) em toda tela interna
+- [x] abas inferiores (Contas, Pessoas, Histórico) nas telas principais
+- [x] nova conta e nova compra em telas próprias (`GET /tabs/new`, `GET /tabs/:id/purchases/new`)
+- [x] conta: total, "Para quitar", saldos em cartões, compras clicáveis, "+ Nova compra" fixo
+- [x] menu "⋯" (duplicar, fechar) e confirmação de fechar em folha (`<dialog>`)
+- [x] form de compra: pessoas como botões (destaque por cor, sem check), "×" na linha do item,
+      total ao vivo no rodapé fixo, "Apagar compra" na edição
+- [x] tema claro/escuro: segue o sistema; botão da lua grava a escolha (`localStorage`)
+- [x] CSS reescrito com tokens; campo + botão em grade (não quebram linha)
+- [x] `PORT` configurável (testes na 4600 não caem no servidor real)
+- [ ] testar no celular nos dois temas: navegação, "⋯", fechar conta, chips, "×", balão, total ao vivo
+
 ---
 
 ## Decisões e convenções
@@ -230,3 +245,4 @@ Conceito: web como mecanismo de entrega; rotas finas; sem "conta atual" única.
 | 2026-11-28 | Mudança de estratégia: Claude implementou M7–M10. `Tab` (validação de membros, `balances` com todos os membros, `close!`), `JsonStore` (escrita atômica + `.bak`), app Sinatra com 5 views e CSS mobile-first, `iniciar.bat`, `README.md`. 90 runs, 152 assertions. Testado com servidor real pelo IP da rede. | Pedro: liberar firewall (README), usar e anotar o que faltar. |
 | 2026-11-28 | Rodada 2, itens 1–3: renomear/excluir pessoa, editar compra, remover item, trava do último participante. 102 runs, 180 assertions. | Spike NFC-e SE com link de QR real. |
 | 2026-11-28 | Rodada 2, item 4: leitura de NFC-e de Sergipe pelo QR (foto com jsQR no navegador ou link colado) pré-preenche a compra. 112 runs, 211 assertions. | Pedro testar no celular. |
+| 2026-11-28 | Rodada 3: redesenho de todas as telas (design no Artifact, depois no app), tema claro/escuro. 116 runs, 233 assertions. Incidente: um teste de fumaça caiu no servidor real (porta 4567) e criou 3 pessoas de teste; removidas pela rota de exclusão, dados conferidos. `PORT` agora é configurável. | Pedro reiniciar o `iniciar.bat` e testar no celular. |

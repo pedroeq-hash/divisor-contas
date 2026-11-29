@@ -7,7 +7,7 @@ require "json_store"
 require "nfce_reader"
 
 set :bind, "0.0.0.0"
-set :port, 4567
+set :port, ENV.fetch("PORT", 4567).to_i
 
 STORE = JsonStore.new(ENV.fetch("DIVISOR_DATA", File.expand_path("data/state.json", __dir__)))
 TRAVA = Mutex.new
@@ -20,6 +20,44 @@ helpers do
   def novo_id = SecureRandom.hex(4)
 
   def data_br(data) = data.strftime("%d/%m/%Y")
+  def dia_mes(data) = data.strftime("%d/%m")
+
+  ICONES = {
+    voltar: '<path d="M15 18l-6-6 6-6"/>',
+    seguir: '<path d="M9 6l6 6-6 6"/>',
+    mais: '<path d="M12 5v14M5 12h14"/>',
+    fechar: '<path d="M6 6l12 12M18 6L6 18"/>',
+    seta: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+    link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+    lapis: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+    lixo: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+    copiar: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
+    arquivar: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 12l2 2 4-4"/>',
+    ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    alerta: '<path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.5v.5"/>',
+    erro: '<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.5"/>',
+    lua: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+    contas: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18"/>',
+    pessoas: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/>',
+    historico: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
+  }.freeze
+
+  def icone(nome, tamanho: 22)
+    %(<svg width="#{tamanho}" height="#{tamanho}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">#{ICONES.fetch(nome)}</svg>)
+  end
+
+  # Frase curta para o cartão da conta: quem deve o quê
+  def resumo(tab)
+    transferencias = tab.transfers
+    case transferencias.size
+    when 0 then tab.purchases.empty? ? "Nenhuma compra ainda" : "Tudo quite"
+    when 1
+      t = transferencias.first
+      "#{t.from} paga #{t.amount} a #{t.to}"
+    else "#{transferencias.size} transferências para quitar"
+    end
+  end
 
   # Lê o estado; com bloco, deixa o bloco alterar e grava no fim (tudo sob a trava)
   def estado
@@ -61,8 +99,20 @@ helpers do
       end }
   end
 
-  def form_compra(tab, action:, rascunho:, botao:)
-    erb :_compra_form, layout: false, locals: { tab: tab, action: action, rascunho: rascunho, botao: botao }
+  # apagar: url do POST que apaga a compra (só na edição)
+  def form_compra(tab, action:, rascunho:, botao:, apagar: nil)
+    erb :_compra_form, layout: false,
+                       locals: { tab: tab, action: action, rascunho: rascunho, botao: botao, apagar: apagar }
+  end
+
+  # Cabeçalho das telas internas: voltar + contexto + título (+ menu opcional)
+  def topo(voltar:, contexto:, titulo:, menu: nil)
+    erb :_topo, layout: false, locals: { voltar: voltar, contexto: contexto, titulo: titulo, menu: menu }
+  end
+
+  # Cabeçalho das telas principais (Contas, Pessoas, Histórico)
+  def topo_principal(titulo)
+    erb :_topo_principal, layout: false, locals: { titulo: titulo }
   end
 
   def falhar(mensagem, voltar)
@@ -99,13 +149,13 @@ helpers do
 end
 
 get "/" do
-  @estado = estado
-  @abertas = @estado[:tabs].select(&:open?)
-  @modelo = @estado[:tabs].find { |t| t.id == params[:dup] }
+  @aba = :contas
+  @abertas = estado[:tabs].select(&:open?)
   erb :index
 end
 
 get "/people" do
+  @aba = :pessoas
   @estado = estado
   erb :people
 end
@@ -148,9 +198,7 @@ post "/tabs" do
   ids = Array(params[:member_ids])
   tab_id = estado do |e|
     membros = e[:people].select { |p| ids.include?(p.id) }
-    if nome.empty? || membros.empty?
-      halt 422, erb(:erro, locals: { mensagem: "A conta precisa de nome e de pelo menos um membro.", voltar: "/" })
-    end
+    falhar("A conta precisa de nome e de pelo menos um membro.", "/tabs/new") if nome.empty? || membros.empty?
     tab = Tab.new(id: novo_id, name: nome, members: membros)
     e[:tabs] << tab
     tab.id
@@ -159,13 +207,27 @@ post "/tabs" do
 end
 
 get "/tabs" do
+  @aba = :historico
   @tabs = estado[:tabs].sort_by { |t| [t.open? ? 0 : 1, -(t.closed_at || t.created_at).to_i] }
   erb :tabs
+end
+
+# Precisa vir antes de "/tabs/:id", senão "new" vira um id
+get "/tabs/new" do
+  @estado = estado
+  @modelo = @estado[:tabs].find { |t| t.id == params[:dup] }
+  erb :nova_conta
 end
 
 get "/tabs/:id" do
   @tab = achar_tab(estado, params[:id])
   erb :tab
+end
+
+get "/tabs/:id/purchases/new" do
+  @tab = achar_tab(estado, params[:id])
+  redirect "/tabs/#{@tab.id}" if @tab.closed?
+  erb :nova_compra
 end
 
 post "/tabs/:id/purchases" do
@@ -202,7 +264,7 @@ post "/tabs/:id/nfce" do
     @aviso_nota = "Os itens somam #{soma}, mas o valor pago foi #{nota[:total]} (desconto ou acréscimo). Ajuste algum item antes de lançar."
   end
   @nota_lida = true
-  erb :tab
+  erb :nova_compra
 end
 
 get "/tabs/:id/purchases/:purchase_id/edit" do

@@ -1,0 +1,33 @@
+<%= topo(voltar: "/", contexto: "Contas", titulo: @modelo ? "Duplicar conta" : "Nova conta") %>
+
+<form method="post" action="/tabs" class="tela-form">
+  <main class="conteudo com-rodape">
+    <label class="campo">
+      Nome da conta
+      <input name="name" required placeholder="Casa, Rolê de sexta..." value="<%= h @modelo&.name %>" autocomplete="off">
+      <span class="ajuda">Ex.: Casa, Rolê de sexta, Viagem</span>
+    </label>
+
+    <fieldset class="grupo">
+      <legend>Quem participa</legend>
+      <% if @estado[:people].empty? %>
+        <p class="vazio">Ninguém cadastrado ainda.</p>
+      <% else %>
+        <div class="chips">
+          <% @estado[:people].each do |p| %>
+            <label class="chip">
+              <input type="checkbox" name="member_ids[]" value="<%= h p.id %>"
+                <%= "checked" if @modelo.nil? || @modelo.members.include?(p) %>>
+              <span><%= h p.name %></span>
+            </label>
+          <% end %>
+        </div>
+      <% end %>
+      <p class="ajuda">Falta alguém? <a href="/people">Cadastre em Pessoas</a></p>
+    </fieldset>
+  </main>
+
+  <footer class="rodape-fixo">
+    <button class="botao largo" <%= "disabled" if @estado[:people].empty? %>>Criar conta</button>
+  </footer>
+</form>

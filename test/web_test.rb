@@ -146,6 +146,7 @@ class WebTest < Minitest::Test
     assert_includes corpo, "LEITE NATIVILLE DESNATADO 1L"
     assert_includes corpo, 'value="R$ 18,99"'
     assert_includes corpo, 'value="2026-11-26"'
+    assert_includes corpo, "Nota lida"
     assert_empty STORE.load[:tabs].first.purchases, "ler a nota não lança a compra sozinho"
   end
 
@@ -274,12 +275,51 @@ class WebTest < Minitest::Test
     assert_empty tabs.find { |t| t.id == role.id }.purchases
   end
 
-  def test_duplicar_preenche_nome
+  def test_duplicar_preenche_nome_e_membros
+    ana, bia, caio = criar_pessoas("Ana", "Bia", "Caio")
+    tab = criar_tab("Casa", [ana, bia])
+
+    get "/tabs/new?dup=#{tab.id}"
+    assert last_response.ok?
+    assert_includes last_response.body, 'value="Casa"'
+    assert_match(/value="#{bia.id}"\s+checked/, last_response.body)
+    refute_match(/value="#{caio.id}"\s+checked/, last_response.body)
+  end
+
+  def test_tela_de_nova_conta
+    criar_pessoas("Ana")
+    get "/tabs/new"
+    assert last_response.ok?
+    assert_includes last_response.body, "Nova conta"
+    assert_includes last_response.body, "Ana"
+  end
+
+  def test_tela_de_nova_compra
     ana, = criar_pessoas("Ana")
     tab = criar_tab("Casa", [ana])
 
-    get "/?dup=#{tab.id}"
-    assert_includes last_response.body, 'Duplicar "Casa"'
+    get "/tabs/#{tab.id}/purchases/new"
+    assert last_response.ok?
+    assert_includes last_response.body, "Nova compra"
+    assert_includes last_response.body, %(action="/tabs/#{tab.id}/purchases")
+  end
+
+  def test_conta_fechada_nao_abre_nova_compra
+    ana, = criar_pessoas("Ana")
+    tab = criar_tab("Casa", [ana])
+    post "/tabs/#{tab.id}/close"
+
+    get "/tabs/#{tab.id}/purchases/new"
+    assert last_response.redirect?
+  end
+
+  def test_pagina_da_conta_mostra_contexto_e_link_para_nova_compra
+    ana, = criar_pessoas("Ana")
+    tab = criar_tab("Casa", [ana])
+
+    get "/tabs/#{tab.id}"
+    assert_includes last_response.body, %(href="/tabs/#{tab.id}/purchases/new")
+    refute_includes last_response.body, %(action="/tabs/#{tab.id}/purchases"), "o form de compra não fica mais na conta"
   end
 
   def test_tab_inexistente_da_404

@@ -1,15 +1,29 @@
-<section>
-  <h1>Histórico</h1>
+<%= topo_principal("Histórico") %>
+
+<main class="conteudo">
+  <p class="sutil">Todas as contas, abertas e fechadas.</p>
   <% if @tabs.empty? %>
-    <p class="vazio">Nenhuma conta ainda.</p>
+    <p class="caixa vazio">Nenhuma conta ainda.</p>
+  <% else %>
+    <ul class="lista">
+      <% @tabs.each do |tab| %>
+        <li>
+          <a class="linha-compra" href="/tabs/<%= h tab.id %>">
+            <span class="estica">
+              <span class="linha-nome">
+                <strong class="corta"><%= h tab.name %></strong>
+                <span class="selo <%= tab.open? ? 'selo-ok' : 'selo-neutro' %>"><%= tab.open? ? "Aberta" : "Fechada" %></span>
+              </span>
+              <span class="sutil">
+                <%= tab.purchases.size %> <%= tab.purchases.size == 1 ? "compra" : "compras" %> ·
+                <%= tab.closed? ? "fechada em #{data_br(tab.closed_at)}" : "aberta desde #{data_br(tab.created_at)}" %>
+              </span>
+            </span>
+            <strong class="valor"><%= h tab.total %></strong>
+            <span class="sutil"><%= icone(:seguir, tamanho: 18) %></span>
+          </a>
+        </li>
+      <% end %>
+    </ul>
   <% end %>
-  <% @tabs.each do |tab| %>
-    <a class="cartao" href="/tabs/<%= h tab.id %>">
-      <strong><%= h tab.name %> <% if tab.closed? %><span class="selo">fechada</span><% end %></strong>
-      <span><%= tab.purchases.size %> compra(s) · <%= h tab.total %></span>
-      <span class="sutil">
-        <%= tab.closed? ? "fechada em #{data_br(tab.closed_at)}" : "aberta desde #{data_br(tab.created_at)}" %>
-      </span>
-    </a>
-  <% end %>
-</section>
+</main>

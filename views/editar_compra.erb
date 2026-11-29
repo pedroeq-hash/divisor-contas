@@ -1,9 +1,10 @@
-<section>
-  <p class="sutil"><a href="/tabs/<%= h @tab.id %>">← <%= h @tab.name %></a></p>
-  <h1>Editar compra</h1>
+<%= topo(voltar: "/tabs/#{@tab.id}", contexto: "Conta #{@tab.name}", titulo: "Editar compra") %>
+
+<main class="conteudo <%= 'com-rodape' if @tab.open? %>">
   <% if @tab.closed? %>
-    <p class="erro">A conta está fechada; a compra não pode ser alterada.</p>
+    <div class="aviso-caixa aviso-erro" role="alert"><%= icone(:erro) %><span>A conta está fechada; a compra não pode ser alterada.</span></div>
   <% else %>
-    <%= form_compra(@tab, action: "/tabs/#{@tab.id}/purchases/#{@compra.id}", rascunho: rascunho_de(@compra), botao: "Salvar alterações") %>
+    <%= form_compra(@tab, action: "/tabs/#{@tab.id}/purchases/#{@compra.id}", rascunho: rascunho_de(@compra),
+                    botao: "Salvar", apagar: "/tabs/#{@tab.id}/purchases/#{@compra.id}/delete") %>
   <% end %>
-</section>
+</main>

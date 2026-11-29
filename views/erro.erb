@@ -1,5 +1,7 @@
-<section>
-  <h1>Não deu</h1>
-  <p class="erro"><%= h mensagem %></p>
-  <p>Volte e corrija: <a href="<%= h voltar %>" onclick="history.back(); return false;">voltar</a></p>
-</section>
+<%= topo(voltar: voltar, contexto: "Erro", titulo: "Não deu para salvar") %>
+
+<main class="conteudo">
+  <div class="aviso-caixa aviso-erro" role="alert"><%= icone(:erro) %><span><%= h mensagem %></span></div>
+  <p class="sutil">Nada foi gravado. Volte, corrija e tente de novo.</p>
+  <a class="botao largo" href="<%= h voltar %>" onclick="if (history.length > 1) { history.back(); return false; }">Voltar e corrigir</a>
+</main>

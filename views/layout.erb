@@ -2,17 +2,39 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
   <title>Divisor de Contas</title>
+  <script>
+    // Aplica o tema salvo antes de pintar, para não piscar
+    try { var tema = localStorage.getItem("tema"); if (tema) document.documentElement.dataset.theme = tema; } catch (e) {}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="/style.css">
 </head>
-<body>
-  <header class="topo">
-    <a href="/" class="marca">Divisor de Contas</a>
-    <nav><a href="/">Abertas</a> <a href="/people">Pessoas</a> <a href="/tabs">Histórico</a></nav>
-  </header>
-  <main>
-    <%= yield %>
-  </main>
+<body class="<%= @aba ? 'com-abas' : '' %>">
+  <%= yield %>
+
+  <% if @aba %>
+    <nav class="abas" aria-label="Seções">
+      <a href="/" <%= 'aria-current="page"' if @aba == :contas %>><%= icone(:contas) %>Contas</a>
+      <a href="/people" <%= 'aria-current="page"' if @aba == :pessoas %>><%= icone(:pessoas) %>Pessoas</a>
+      <a href="/tabs" <%= 'aria-current="page"' if @aba == :historico %>><%= icone(:historico) %>Histórico</a>
+    </nav>
+  <% end %>
+
+  <script>
+    document.querySelectorAll("[data-trocar-tema]").forEach(function (botao) {
+      botao.addEventListener("click", function () {
+        var raiz = document.documentElement;
+        var escuroAgora = raiz.dataset.theme ? raiz.dataset.theme === "dark"
+                                             : matchMedia("(prefers-color-scheme: dark)").matches;
+        raiz.dataset.theme = escuroAgora ? "light" : "dark";
+        try { localStorage.setItem("tema", raiz.dataset.theme); } catch (e) {}
+      });
+    });
+  </script>
 </body>
 </html>

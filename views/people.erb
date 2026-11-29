@@ -1,32 +1,60 @@
-<section>
-  <h1>Pessoas</h1>
-  <p class="sutil">O nome novo vale em todas as contas. Só dá para excluir quem não está em nenhuma conta.</p>
-  <% if @estado[:people].empty? %>
-    <p class="vazio">Ninguém cadastrado ainda.</p>
-  <% end %>
-  <% @estado[:people].each do |p| %>
-    <% contas = @estado[:tabs].select { |t| t.members.include?(p) } %>
-    <div class="pessoa">
-      <form method="post" action="/people/<%= h p.id %>" class="linha">
-        <input name="name" required value="<%= h p.name %>" aria-label="Nome de <%= h p.name %>">
-        <button class="secundario">Salvar</button>
-      </form>
-      <% if contas.empty? %>
-        <form method="post" action="/people/<%= h p.id %>/delete"
-              data-pergunta="Excluir <%= h p.name %>?" onsubmit="return confirm(this.dataset.pergunta)">
-          <button class="perigo pequeno">Excluir</button>
-        </form>
-      <% else %>
-        <p class="sutil">Em: <%= h contas.map(&:name).join(", ") %></p>
-      <% end %>
-    </div>
-  <% end %>
-</section>
+<%= topo_principal("Pessoas") %>
 
-<section>
-  <h2>Adicionar pessoa</h2>
-  <form method="post" action="/people" class="linha">
-    <input name="name" required placeholder="Nome">
-    <button>Adicionar</button>
+<main class="conteudo">
+  <form method="post" action="/people" class="campo-e-botao">
+    <input name="name" required placeholder="Nome da nova pessoa" aria-label="Nome da nova pessoa" autocomplete="off">
+    <button class="botao">Adicionar</button>
   </form>
-</section>
+
+  <% if @estado[:people].empty? %>
+    <p class="caixa vazio">Ninguém cadastrado ainda. Adicione quem divide as contas com você.</p>
+  <% else %>
+    <ul class="lista">
+      <% @estado[:people].each do |p| %>
+        <% contas = @estado[:tabs].select { |t| t.members.include?(p) } %>
+        <li class="pessoa">
+          <div class="pessoa-linha">
+            <span class="estica">
+              <strong><%= h p.name %></strong>
+              <span class="sutil"><%= contas.empty? ? "Em nenhuma conta" : "Em #{h contas.map(&:name).join(', ')}" %></span>
+            </span>
+            <button type="button" class="botao-icone sutil" data-renomear aria-label="Renomear <%= h p.name %>" aria-expanded="false"><%= icone(:lapis, tamanho: 20) %></button>
+            <% if contas.empty? %>
+              <form method="post" action="/people/<%= h p.id %>/delete"
+                    data-pergunta="Excluir <%= h p.name %>?" onsubmit="return confirm(this.dataset.pergunta)">
+                <button class="botao-icone perigo" aria-label="Excluir <%= h p.name %>"><%= icone(:lixo, tamanho: 20) %></button>
+              </form>
+            <% end %>
+          </div>
+          <form method="post" action="/people/<%= h p.id %>" class="renomear" hidden>
+            <label class="campo">
+              Novo nome
+              <input name="name" required value="<%= h p.name %>" autocomplete="off">
+            </label>
+            <span class="ajuda">O nome muda em todas as contas, inclusive nas compras antigas.</span>
+            <div class="dois-botoes">
+              <button type="button" class="botao neutro" data-cancelar>Cancelar</button>
+              <button class="botao">Salvar</button>
+            </div>
+          </form>
+        </li>
+      <% end %>
+    </ul>
+    <p class="ajuda">Só dá para excluir quem não está em nenhuma conta.</p>
+  <% end %>
+</main>
+
+<script>
+  document.querySelectorAll(".pessoa").forEach(function (pessoa) {
+    var form = pessoa.querySelector(".renomear");
+    var botao = pessoa.querySelector("[data-renomear]");
+    function mostrar(aberto) {
+      form.hidden = !aberto;
+      pessoa.classList.toggle("editando", aberto);
+      botao.setAttribute("aria-expanded", aberto);
+      if (aberto) form.querySelector("input").select();
+    }
+    botao.addEventListener("click", function () { mostrar(form.hidden); });
+    pessoa.querySelector("[data-cancelar]").addEventListener("click", function () { mostrar(false); });
+  });
+</script>

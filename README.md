@@ -11,21 +11,26 @@ sugere o menor número de transferências para quitar tudo.
 3. No celular, conectado ao mesmo Wi-Fi, abra o endereço que a janela mostra em
    "No celular" (algo como `http://192.168.1.8:4567`).
 
-Fluxo: cadastre as pessoas, crie uma conta escolhendo os membros e lance as compras.
-Numa nota de mercado, adicione um item por linha ("+ item") e desmarque quem não
-participa de cada um. Para dividir um valor igualmente, use uma linha só.
+O app tem três abas no rodapé: Contas, Pessoas e Histórico. O tema segue o do
+celular; o botão da lua, no topo, troca entre claro e escuro.
 
-Para corrigir uma compra, use "Editar" na lista de compras da conta. Pessoas são
-renomeadas ou excluídas em "Pessoas", no topo. Só dá para excluir quem não está em
-nenhuma conta.
+Fluxo: cadastre as pessoas na aba Pessoas, crie uma conta em "Nova conta" e, dentro
+dela, toque em "Nova compra". Numa nota de mercado, adicione um item por linha
+("Adicionar item") e desmarque quem não participa de cada um. Para dividir um valor
+igualmente, use um item só.
 
-Fechar uma conta manda ela para o histórico, e ela não aceita mais compras.
+Para corrigir uma compra, toque nela na lista da conta; "Apagar compra" fica no fim
+dessa tela. Pessoas são renomeadas (lápis) ou excluídas (lixeira) na aba Pessoas. Só
+dá para excluir quem não está em nenhuma conta.
+
+O menu "⋯" no topo da conta tem "Duplicar conta" (abre uma conta nova com os mesmos
+membros) e "Fechar conta" (manda para o histórico; ela não aceita mais compras).
 
 ## Ler a nota fiscal pelo QR code
 
 Funciona com NFC-e emitida em Sergipe (o QR aponta para a Sefaz-SE).
 
-1. Na conta, abra "Ler nota fiscal (QR code)" e toque em "Fotografar o QR da nota".
+1. Na conta, toque em "Nova compra" e depois em "Foto do QR".
 2. O app lê o QR, busca a nota na Sefaz e preenche loja, data e itens, com todo
    mundo marcado em cada item.
 3. Escolha quem pagou, desmarque quem não participa de cada item e lance.
@@ -33,10 +38,9 @@ Funciona com NFC-e emitida em Sergipe (o QR aponta para a Sefaz-SE).
 Nada é gravado até você clicar em "Lançar compra". Se a nota tiver desconto, o app
 avisa que a soma dos itens não bate com o valor pago, para você ajustar algum item.
 
-Se a foto não funcionar, leia o QR com a câmera do celular, copie o link e cole no
-campo "Ou cole o link do QR". A leitura da foto precisa de internet no celular
-(carrega a biblioteca jsQR), e a busca da nota precisa de internet no PC.
-"Duplicar conta" abre o formulário de criação com o mesmo nome e os mesmos membros.
+Se a foto não funcionar, leia o QR com a câmera do celular, copie o link e use
+"Colar link". A leitura da foto precisa de internet no celular (carrega a biblioteca
+jsQR), e a busca da nota precisa de internet no PC.
 
 ## Liberar o celular (uma vez)
 
