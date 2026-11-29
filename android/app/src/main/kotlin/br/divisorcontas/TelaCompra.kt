@@ -175,8 +175,7 @@ private fun FormularioCompra(
             RotuloSecao("Quem pagou")
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 tab.members.forEach { m ->
-                    FilterChip(selected = form.pagador == m.id, onClick = { form.pagador = m.id }, label = { Text(m.name) },
-                        leadingIcon = if (form.pagador == m.id) ({ Icon(Icons.Filled.Check, null) }) else null)
+                    FilterChip(selected = form.pagador == m.id, onClick = { form.pagador = m.id }, label = { Text(m.name) })
                 }
             }
 

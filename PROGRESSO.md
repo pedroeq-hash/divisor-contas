@@ -22,9 +22,9 @@ Acompanhamento do roteiro. Plano completo em
 
 ## Agora
 
-- **Status:** em uso. Rodada 3 (redesenho, claro e escuro) pronta (116 testes verdes).
-- **Como usar:** `iniciar.bat` e o endereço que aparece na janela (ver `README.md`).
-- **Próximo passo:** Pedro testar no celular, nos dois temas (lista na Rodada 3).
+- **Status:** em uso. App web (116 testes) e app Android v0.1.0 (118 testes no `:core`) publicados.
+- **Como usar:** web: `iniciar.bat` (ver `README.md`). Android: Obtainium com `https://github.com/pedroeq-hash/divisor-contas`.
+- **Próximo passo:** Pedro guardar a chave e testar o APK no celular (lista na Rodada 4).
 - **Testes com servidor:** usar `PORT=4600` e `DIVISOR_DATA` no scratchpad; a 4567 é o servidor real do Pedro.
 - **Bloqueios:** `rerun` não funciona no Ruby 4.0/Windows; usar `t` = `bundle exec rake test` na mão.
 
@@ -198,6 +198,24 @@ Design: https://claude.ai/artifact/9oi929Efx3FhBbTjBtuFbr (telas em claro e escu
 - [x] `PORT` configurável (testes na 4600 não caem no servidor real)
 - [ ] testar no celular nos dois temas: navegação, "⋯", fechar conta, chips, "×", balão, total ao vivo
 
+### Rodada 4: app Android pelo Obtainium 🟨
+Versão que roda sozinha no celular (dados no aparelho, sem sincronizar com o PC).
+Toolchain e fluxo de release copiados do tv-facil (`C:\dev\android-tools`, chave fora do repo).
+- [x] `android/core`: porte de `lib/` + regras do `app.rb` (`Divisor`), mesmos testes (118)
+- [x] lê e grava o `state.json` no mesmo formato do app Ruby (teste com arquivo gerado pelo Ruby)
+- [x] `android/app`: telas Compose, backup (exportar/importar), NFC-e por foto do QR (zxing)
+- [x] chave em `C:\dev\chaves\divisor.jks` + `divisor.properties`
+- [x] repo público `pedroeq-hash/divisor-contas`; `CLAUDE.md` e "Gabriela" tirados do histórico
+- [x] release v0.1.0 com o APK assinado; CI roda `:core:test` e os testes Ruby
+- [ ] Pedro: guardar cópia da chave e do `divisor.properties` no gerenciador de senhas
+- [ ] Pedro: instalar pelo Obtainium e testar (lista abaixo)
+- [ ] testar: importar `state.json` do PC e comparar saldos; compra manual; foto de QR real;
+      editar/apagar compra; fechar conta; modo avião; tema escuro
+- [ ] atualizar para v0.1.1 pelo Obtainium sem perder dados
+- [ ] **Rever em 2027:** verificação de desenvolvedor do Google para sideload em celular
+      certificado. Saída: conta gratuita de "distribuição limitada" registrando
+      `br.divisorcontas` com a chave atual, ou instalar por ADB (ver nota do tv-facil)
+
 ---
 
 ## Decisões e convenções
@@ -246,3 +264,4 @@ Design: https://claude.ai/artifact/9oi929Efx3FhBbTjBtuFbr (telas em claro e escu
 | 2026-11-28 | Rodada 2, itens 1–3: renomear/excluir pessoa, editar compra, remover item, trava do último participante. 102 runs, 180 assertions. | Spike NFC-e SE com link de QR real. |
 | 2026-11-28 | Rodada 2, item 4: leitura de NFC-e de Sergipe pelo QR (foto com jsQR no navegador ou link colado) pré-preenche a compra. 112 runs, 211 assertions. | Pedro testar no celular. |
 | 2026-11-28 | Rodada 3: redesenho de todas as telas (design no Artifact, depois no app), tema claro/escuro. 116 runs, 233 assertions. Incidente: um teste de fumaça caiu no servidor real (porta 4567) e criou 3 pessoas de teste; removidas pela rota de exclusão, dados conferidos. `PORT` agora é configurável. | Pedro reiniciar o `iniciar.bat` e testar no celular. |
+| 2026-11-29 | Rodada 4: app Android em Kotlin (porte do domínio e das regras com 118 testes, telas Compose, backup, NFC-e por QR). Repo público criado; `CLAUDE.md` e um nome real tirados do histórico (backup em `C:\codes\divisor-contas-antes-da-limpeza.bundle`). Release v0.1.0 assinado. Não testado em aparelho ainda. | Pedro instalar pelo Obtainium e testar. |
