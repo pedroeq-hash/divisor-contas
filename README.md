@@ -1,8 +1,12 @@
 # Divisor de Contas
 
-App web em Ruby (Sinatra) para dividir despesas entre grupos de pessoas. Cada conta
-tem nome, membros fixos e compras com itens. O app calcula quanto cada um deve e
-sugere o menor número de transferências para quitar tudo.
+Divide despesas entre grupos de pessoas. Cada conta tem nome, membros fixos e compras
+com itens. O app calcula quanto cada um deve e sugere o menor número de transferências
+para quitar tudo.
+
+São duas versões com as mesmas regras: um app web em Ruby (Sinatra), que roda no PC e
+o celular abre pelo Wi-Fi de casa, e um app Android em Kotlin (pasta `android/`), que
+roda sozinho no celular. Os dados das duas não sincronizam.
 
 ## Como usar
 
@@ -120,3 +124,39 @@ O código do domínio está em `lib/` (`Money`, `Person`, `Item`, `Purchase`, `L
 `Transfer`, `Settlement`, `Tab`, `JsonStore`, `NfceReader`), a parte web em `app.rb`
 e `views/`. Os testes do `NfceReader` usam `test/fixtures/nfce_se.html`, uma nota real
 com chave, protocolo e nomes trocados por valores falsos.
+
+### Regra dos dois lados
+
+Toda regra de negócio existe duas vezes: em Ruby (`lib/` e `app.rb`) e em Kotlin
+(`android/core`, classe `Divisor` para o que no Ruby fica no `app.rb`). Ao mudar uma
+regra, mude nos dois e escreva o teste nos dois. O formato do `state.json` também é
+o mesmo; o teste `JsonStoreTest` lê um arquivo gravado pelo Ruby
+(`android/core/src/test/resources/state_ruby.json`) para garantir isso.
+
+Dinheiro é sempre em centavos inteiros (`Integer` no Ruby, `Long` no Kotlin), nunca
+número com vírgula.
+
+### Depurar o app Android pelo cabo
+
+Com a depuração USB ligada no celular (Opções do desenvolvedor) e o cabo no PC:
+
+```powershell
+C:\scrcpy\adb.exe logcat -v time -s Divisor:V ActivityManager:I
+```
+
+O app registra com a etiqueta `Divisor` a troca de telas, a câmera, a leitura do QR,
+a busca da nota e as mensagens de erro. `ActivityManager` mostra quando o Android
+abre ou encerra o app.
+
+Para instalar uma versão de teste sem perder os dados, use o APK de release (o de
+debug tem outra assinatura e obriga a desinstalar):
+
+```powershell
+.\gradlew :app:assembleRelease
+C:\scrcpy\adb.exe install -r app\build\outputs\apk\release\app-release.apk
+```
+
+Celulares Samsung encerram o app para liberar memória quando a câmera abre. Por isso a
+tela atual é salva e a foto do QR vai sempre para o mesmo arquivo. Para testar esse
+caso, abra a câmera pelo app e rode `C:\scrcpy\adb.exe shell am kill br.divisorcontas`
+antes de tirar a foto: ao voltar, o app deve estar na tela de nova compra.
