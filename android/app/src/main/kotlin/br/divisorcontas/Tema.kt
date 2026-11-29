@@ -1,5 +1,6 @@
 package br.divisorcontas
 
+import android.content.Context
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
@@ -67,8 +68,24 @@ private val Escuro = darkColorScheme(
     onErrorContainer = Color(0xFFF08A80),
 )
 
-// Segue o tema do sistema
+enum class EscolhaTema(val nome: String) { SISTEMA("Seguir o sistema"), CLARO("Claro"), ESCURO("Escuro") }
+
+// A escolha fica salva no aparelho, como o botão da lua do app web (que usa localStorage)
+fun lerTema(context: Context): EscolhaTema {
+    val salvo = context.getSharedPreferences("preferencias", Context.MODE_PRIVATE).getString("tema", null)
+    return EscolhaTema.entries.find { it.name == salvo } ?: EscolhaTema.SISTEMA
+}
+
+fun salvarTema(context: Context, escolha: EscolhaTema) {
+    context.getSharedPreferences("preferencias", Context.MODE_PRIVATE).edit().putString("tema", escolha.name).apply()
+}
+
 @Composable
-fun Tema(conteudo: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = if (isSystemInDarkTheme()) Escuro else Claro, content = conteudo)
+fun Tema(escolha: EscolhaTema, conteudo: @Composable () -> Unit) {
+    val escuro = when (escolha) {
+        EscolhaTema.SISTEMA -> isSystemInDarkTheme()
+        EscolhaTema.CLARO -> false
+        EscolhaTema.ESCURO -> true
+    }
+    MaterialTheme(colorScheme = if (escuro) Escuro else Claro, content = conteudo)
 }

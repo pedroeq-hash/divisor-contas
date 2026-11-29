@@ -225,6 +225,33 @@ class DivisorTest {
         assertEquals(form(ana, linha("Pizza", "R$ 10,50", ana, bia), store = "Pizzaria"), Divisor.rascunhoDe(compra))
     }
 
+    @Test fun achaCompraParecidaComMesmaLojaDataETotal() {
+        val (casa, ana, bia) = casaComAnaEBia()
+        val lancada = divisor.addPurchase(casa.id, form(ana, linha("Leite", "6,49", ana, bia), linha("Pão", "5", ana), store = "Mercado"))
+        val tab = divisor.tab(casa.id)!!
+
+        // mesma nota lida de novo, com itens noutra ordem e outro pagador: conta como repetida
+        val repetida = form(bia, linha("Pão", "5,00", ana), linha("Leite", "6.49", ana, bia), store = " mercado ")
+        assertEquals(lancada.id, Divisor.compraParecida(tab, repetida)?.id)
+
+        assertNull(Divisor.compraParecida(tab, repetida.copy(store = "Padaria")))
+        assertNull(Divisor.compraParecida(tab, repetida.copy(date = hoje.minusDays(1))))
+        assertNull(Divisor.compraParecida(tab, form(ana, linha("Leite", "6,49", ana), store = "Mercado")))
+    }
+
+    @Test fun compraParecidaSemLojaComparaDataETotal() {
+        val (casa, ana, _) = casaComAnaEBia()
+        divisor.addPurchase(casa.id, form(ana, linha("Pizza", "40", ana)))
+        val tab = divisor.tab(casa.id)!!
+        assertTrue(Divisor.compraParecida(tab, form(ana, linha("Pizza", "40", ana))) != null)
+    }
+
+    @Test fun compraParecidaIgnoraFormComValorInvalido() {
+        val (casa, ana, _) = casaComAnaEBia()
+        divisor.addPurchase(casa.id, form(ana, linha("Pizza", "40", ana)))
+        assertNull(Divisor.compraParecida(divisor.tab(casa.id)!!, form(ana, linha("Pizza", "quarenta", ana))))
+    }
+
     @Test fun exportarEImportar() {
         casaComAnaEBia()
         val backup = divisor.exportar()

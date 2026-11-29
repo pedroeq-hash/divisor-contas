@@ -43,6 +43,14 @@ import br.divisorcontas.core.EntradaInvalida
 import br.divisorcontas.core.Estado
 import br.divisorcontas.core.FormCompra
 import java.time.LocalDate
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Surface
+import androidx.compose.ui.Alignment
 
 // Uma tela por rota do app.rb
 sealed interface Tela {
@@ -65,10 +73,26 @@ class Contexto(
     // Roda uma operação do Divisor; erro de entrada vira o diálogo de erro. Devolve se deu certo.
     val fazer: (() -> Unit) -> Boolean,
     val avisar: (String) -> Unit,
+    val tema: EscolhaTema,
+    val mudarTema: (EscolhaTema) -> Unit,
 )
 
 @Composable
 fun App(divisor: Divisor) {
+    val context = LocalContext.current
+    var tema by remember { mutableStateOf(lerTema(context)) }
+    Tema(tema) {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            Navegacao(divisor, tema) { escolha ->
+                salvarTema(context, escolha)
+                tema = escolha
+            }
+        }
+    }
+}
+
+@Composable
+private fun Navegacao(divisor: Divisor, tema: EscolhaTema, mudarTema: (EscolhaTema) -> Unit) {
     val pilha = remember { mutableStateListOf<Tela>(Tela.Contas) }
     var estado by remember { mutableStateOf(divisor.estado) }
     var erro by remember { mutableStateOf<String?>(null) }
@@ -92,6 +116,8 @@ fun App(divisor: Divisor) {
             }
         },
         avisar = { Toast.makeText(context, it, Toast.LENGTH_SHORT).show() },
+        tema = tema,
+        mudarTema = mudarTema,
     )
 
     BackHandler(enabled = pilha.size > 1) { ctx.voltar() }
@@ -153,6 +179,7 @@ private fun MenuBackup(ctx: Contexto) {
     val context = LocalContext.current
     var aberto by remember { mutableStateOf(false) }
     var paraImportar by remember { mutableStateOf<String?>(null) }
+    var escolherTema by remember { mutableStateOf(false) }
 
     val exportar = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
@@ -174,6 +201,30 @@ private fun MenuBackup(ctx: Contexto) {
             aberto = false
             importar.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))
         })
+        HorizontalDivider()
+        DropdownMenuItem(text = { Text("Tema: ${ctx.tema.nome.lowercase()}") }, onClick = {
+            aberto = false
+            escolherTema = true
+        })
+    }
+
+    if (escolherTema) {
+        AlertDialog(
+            onDismissRequest = { escolherTema = false },
+            title = { Text("Tema") },
+            text = {
+                Column {
+                    EscolhaTema.entries.forEach { opcao ->
+                        Row(Modifier.fillMaxWidth().clickable { ctx.mudarTema(opcao); escolherTema = false }.padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically) {
+                            RadioButton(selected = ctx.tema == opcao, onClick = { ctx.mudarTema(opcao); escolherTema = false })
+                            Text(opcao.nome)
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { escolherTema = false }) { Text("Fechar") } },
+        )
     }
 
     paraImportar?.let { texto ->
@@ -195,9 +246,9 @@ private fun MenuBackup(ctx: Contexto) {
 // Cabeçalho das telas internas: voltar + contexto + título (+ menu opcional), como o _topo.erb
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun Topo(ctx: Contexto, contexto: String, titulo: String, menu: @Composable () -> Unit = {}) {
+fun Topo(ctx: Contexto, contexto: String, titulo: String, voltar: () -> Unit = ctx.voltar, menu: @Composable () -> Unit = {}) {
     TopAppBar(
-        navigationIcon = { IconButton(onClick = ctx.voltar) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Voltar") } },
+        navigationIcon = { IconButton(onClick = voltar) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Voltar") } },
         title = {
             Column {
                 Text(contexto, style = androidx.compose.material3.MaterialTheme.typography.labelMedium,
@@ -207,6 +258,28 @@ fun Topo(ctx: Contexto, contexto: String, titulo: String, menu: @Composable () -
         },
         actions = { menu() },
     )
+}
+
+// Voltar de um form: com algo preenchido, pergunta antes de descartar (botão do topo e voltar do sistema).
+// Devolve a função que o botão de voltar do topo deve chamar.
+@Composable
+fun confirmarSaida(ctx: Contexto, alterado: Boolean): () -> Unit {
+    var perguntar by remember { mutableStateOf(false) }
+    BackHandler(enabled = alterado) { perguntar = true }
+    if (perguntar) {
+        AlertDialog(
+            onDismissRequest = { perguntar = false },
+            title = { Text("Sair sem salvar?") },
+            text = { Text("O que você preencheu nesta tela vai ser perdido.") },
+            dismissButton = { TextButton(onClick = { perguntar = false }) { Text("Continuar editando") } },
+            confirmButton = {
+                TextButton(onClick = { perguntar = false; ctx.voltar() }) {
+                    Text("Sair", color = androidx.compose.material3.MaterialTheme.colorScheme.error)
+                }
+            },
+        )
+    }
+    return { if (alterado) perguntar = true else ctx.voltar() }
 }
 
 // Coluna rolável com a margem do Scaffold e o respiro lateral das telas

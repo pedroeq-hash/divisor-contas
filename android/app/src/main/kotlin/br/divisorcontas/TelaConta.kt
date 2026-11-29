@@ -175,11 +175,14 @@ private fun Saldos(tab: Tab) {
 fun TelaNovaConta(ctx: Contexto, modeloId: String?) {
     val modelo = modeloId?.let { id -> ctx.estado.tabs.find { it.id == id } }
     val pessoas = ctx.estado.people
-    var nome by remember { mutableStateOf(modelo?.name.orEmpty()) }
-    var membros by remember { mutableStateOf(modelo?.members?.map { it.id }?.toSet() ?: pessoas.map { it.id }.toSet()) }
+    val nomeInicial = remember { modelo?.name.orEmpty() }
+    val membrosIniciais = remember { modelo?.members?.map { it.id }?.toSet() ?: pessoas.map { it.id }.toSet() }
+    var nome by remember { mutableStateOf(nomeInicial) }
+    var membros by remember { mutableStateOf(membrosIniciais) }
+    val sair = confirmarSaida(ctx, nome != nomeInicial || membros != membrosIniciais)
 
     Scaffold(
-        topBar = { Topo(ctx, "Contas", if (modelo != null) "Duplicar conta" else "Nova conta") },
+        topBar = { Topo(ctx, "Contas", if (modelo != null) "Duplicar conta" else "Nova conta", sair) },
         bottomBar = {
             Surface(tonalElevation = 3.dp) {
                 Button(

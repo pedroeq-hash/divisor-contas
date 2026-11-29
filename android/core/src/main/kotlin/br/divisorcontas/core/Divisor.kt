@@ -141,6 +141,20 @@ class Divisor(
             }
         }
 
+        // Compra já lançada com a mesma loja, data e total (ex.: o mesmo QR lido duas vezes).
+        // Form com valor que não dá para ler fica para a validação normal do lançamento.
+        fun compraParecida(tab: Tab, form: FormCompra): Purchase? {
+            val total = try {
+                form.items.filter { it.amount.isNotBlank() }.map { parseValor(it.amount) }.sum()
+            } catch (e: EntradaInvalida) {
+                return null
+            }
+            val loja = form.store.trim().lowercase()
+            return tab.purchases.find {
+                it.date == form.date && it.total == total && it.store.orEmpty().trim().lowercase() == loja
+            }
+        }
+
         fun rascunhoVazio(tab: Tab, hoje: LocalDate) =
             FormCompra(null, hoje, "", listOf(LinhaItem(participantIds = tab.members.map { it.id }.toSet())))
 

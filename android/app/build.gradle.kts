@@ -39,8 +39,8 @@ android {
         minSdk = 26
         targetSdk = 36
         // Subir os dois a cada release, senao o Obtainium/Android nao atualiza
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.1.1"
     }
 
     buildFeatures { compose = true }

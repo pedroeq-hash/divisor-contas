@@ -56,6 +56,7 @@ import br.divisorcontas.core.FormCompra
 import br.divisorcontas.core.LinhaItem
 import br.divisorcontas.core.Money
 import br.divisorcontas.core.NfceReader
+import br.divisorcontas.core.Purchase
 import br.divisorcontas.core.Tab
 import br.divisorcontas.core.sum
 import kotlinx.coroutines.Dispatchers
@@ -73,8 +74,11 @@ fun TelaNovaCompra(ctx: Contexto, tela: Tela.NovaCompra) {
     // A chave troca quando a nota é lida, para o form começar de novo com os itens dela
     val form = remember(tela.rascunho) { EstadoForm(tela.rascunho ?: Divisor.rascunhoVazio(tab, LocalDate.now())) }
 
-    FormularioCompra(ctx, tab, form, "Nova compra", "Lançar compra",
-        salvar = { ctx.divisor.addPurchase(tab.id, it) }) {
+    val sair = confirmarSaida(ctx, notaLida || form.alterado)
+
+    FormularioCompra(ctx, tab, form, "Nova compra", "Lançar compra", voltar = sair,
+        salvar = { ctx.divisor.addPurchase(tab.id, it) },
+        repetidaDe = { Divisor.compraParecida(tab, it) }) {
         if (notaLida) {
             Aviso("Nota lida: ${plural(form.itens.size, "item", "itens")}",
                 "Escolha quem pagou e desmarque quem não participa de cada item.", atencao = false)
@@ -92,8 +96,9 @@ fun TelaEditarCompra(ctx: Contexto, tela: Tela.EditarCompra) {
     if (tab.isClosed) return TelaNaoEncontrada(ctx, "A conta está fechada; a compra não pode ser alterada.")
     val form = remember(compra.id) { EstadoForm(Divisor.rascunhoDe(compra)) }
     var confirmarApagar by remember { mutableStateOf(false) }
+    val sair = confirmarSaida(ctx, form.alterado)
 
-    FormularioCompra(ctx, tab, form, "Editar compra", "Salvar",
+    FormularioCompra(ctx, tab, form, "Editar compra", "Salvar", voltar = sair,
         salvar = { ctx.divisor.replacePurchase(tab.id, compra.id, it) },
         rodapeDoForm = {
             OutlinedButton(onClick = { confirmarApagar = true }, modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
@@ -127,12 +132,13 @@ private class LinhaEditavel(item: LinhaItem) {
     fun linha() = LinhaItem(descricao, valor, participantes)
 }
 
-private class EstadoForm(inicial: FormCompra) {
+private class EstadoForm(private val inicial: FormCompra) {
     var pagador by mutableStateOf(inicial.payerId)
     var data by mutableStateOf(inicial.date)
     var loja by mutableStateOf(inicial.store)
     val itens = mutableStateListOf<LinhaEditavel>().apply { addAll(inicial.items.map(::LinhaEditavel)) }
     fun form() = FormCompra(pagador, data, loja, itens.map { it.linha() })
+    val alterado get() = form() != inicial
 
     // Total ao vivo: valor que ainda não dá para ler conta como zero
     val total get() = itens.map { linha ->
@@ -148,15 +154,20 @@ private fun FormularioCompra(
     form: EstadoForm,
     titulo: String,
     botao: String,
+    voltar: () -> Unit,
     salvar: (FormCompra) -> Unit,
+    // Só na nova compra: acha compra igual já lançada, para perguntar antes
+    repetidaDe: ((FormCompra) -> Purchase?)? = null,
     rodapeDoForm: @Composable () -> Unit = {},
     topoDoForm: @Composable () -> Unit,
 ) {
     var escolherData by remember { mutableStateOf(false) }
     var avisoParticipante by remember { mutableStateOf(false) }
+    var repetida by remember { mutableStateOf<Purchase?>(null) }
+    fun salvarEVoltar() { if (ctx.fazer { salvar(form.form()) }) ctx.voltar() }
 
     Scaffold(
-        topBar = { Topo(ctx, "Conta ${tab.name}", titulo) },
+        topBar = { Topo(ctx, "Conta ${tab.name}", titulo, voltar) },
         bottomBar = {
             Surface(tonalElevation = 3.dp) {
                 Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -164,7 +175,10 @@ private fun FormularioCompra(
                         Sutil("Total")
                         Text(form.total.toString(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                     }
-                    Button(onClick = { if (ctx.fazer { salvar(form.form()) }) ctx.voltar() }) { Text(botao) }
+                    Button(onClick = {
+                        repetida = repetidaDe?.invoke(form.form())
+                        if (repetida == null) salvarEVoltar()
+                    }) { Text(botao) }
                 }
             }
         },
@@ -223,6 +237,19 @@ private fun FormularioCompra(
             rodapeDoForm()
             Spacer(Modifier.height(16.dp))
         }
+    }
+
+    repetida?.let { c ->
+        AlertDialog(
+            onDismissRequest = { repetida = null },
+            title = { Text("Esta compra já foi lançada?") },
+            text = {
+                Text("Já existe nesta conta ${c.store ?: "uma compra"} de ${dataBr(c.date)}, ${c.total}, paga por ${c.payer}. " +
+                    "Se for a mesma nota, lançar de novo conta o valor duas vezes.")
+            },
+            dismissButton = { TextButton(onClick = { repetida = null }) { Text("Cancelar") } },
+            confirmButton = { TextButton(onClick = { repetida = null; salvarEVoltar() }) { Text("Lançar mesmo assim") } },
+        )
     }
 
     if (avisoParticipante) {

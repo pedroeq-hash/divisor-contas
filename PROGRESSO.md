@@ -24,7 +24,7 @@ Acompanhamento do roteiro. Plano completo em
 
 - **Status:** em uso. App web (116 testes) e app Android v0.1.0 (118 testes no `:core`) publicados.
 - **Como usar:** web: `iniciar.bat` (ver `README.md`). Android: Obtainium com `https://github.com/pedroeq-hash/divisor-contas`.
-- **Próximo passo:** Pedro guardar a chave e testar o APK no celular (lista na Rodada 4).
+- **Próximo passo:** Pedro atualizar para v0.1.1 pelo Obtainium e testar tema e avisos.
 - **Testes com servidor:** usar `PORT=4600` e `DIVISOR_DATA` no scratchpad; a 4567 é o servidor real do Pedro.
 - **Bloqueios:** `rerun` não funciona no Ruby 4.0/Windows; usar `t` = `bundle exec rake test` na mão.
 
@@ -207,10 +207,11 @@ Toolchain e fluxo de release copiados do tv-facil (`C:\dev\android-tools`, chave
 - [x] chave em `C:\dev\chaves\divisor.jks` + `divisor.properties`
 - [x] repo público `pedroeq-hash/divisor-contas`; `CLAUDE.md` e "Gabriela" tirados do histórico
 - [x] release v0.1.0 com o APK assinado; CI roda `:core:test` e os testes Ruby
-- [ ] Pedro: guardar cópia da chave e do `divisor.properties` no gerenciador de senhas
-- [ ] Pedro: instalar pelo Obtainium e testar (lista abaixo)
+- [x] Pedro: guardar cópia da chave e do `divisor.properties` no gerenciador de senhas (base64 numa nota do Bitwarden)
+- [x] Pedro: instalar pelo Obtainium e testar: backup importado com saldos iguais ao PC, QR real ok
 - [ ] testar: importar `state.json` do PC e comparar saldos; compra manual; foto de QR real;
       editar/apagar compra; fechar conta; modo avião; tema escuro
+- [x] v0.1.1: tema (sistema/claro/escuro) no menu ⋮, aviso de sair sem salvar nos forms, aviso de nota já lançada (mesma loja, data e total)
 - [ ] atualizar para v0.1.1 pelo Obtainium sem perder dados
 - [ ] **Rever em 2027:** verificação de desenvolvedor do Google para sideload em celular
       certificado. Saída: conta gratuita de "distribuição limitada" registrando
@@ -265,3 +266,4 @@ Toolchain e fluxo de release copiados do tv-facil (`C:\dev\android-tools`, chave
 | 2026-11-28 | Rodada 2, item 4: leitura de NFC-e de Sergipe pelo QR (foto com jsQR no navegador ou link colado) pré-preenche a compra. 112 runs, 211 assertions. | Pedro testar no celular. |
 | 2026-11-28 | Rodada 3: redesenho de todas as telas (design no Artifact, depois no app), tema claro/escuro. 116 runs, 233 assertions. Incidente: um teste de fumaça caiu no servidor real (porta 4567) e criou 3 pessoas de teste; removidas pela rota de exclusão, dados conferidos. `PORT` agora é configurável. | Pedro reiniciar o `iniciar.bat` e testar no celular. |
 | 2026-11-29 | Rodada 4: app Android em Kotlin (porte do domínio e das regras com 118 testes, telas Compose, backup, NFC-e por QR). Repo público criado; `CLAUDE.md` e um nome real tirados do histórico (backup em `C:\codes\divisor-contas-antes-da-limpeza.bundle`). Release v0.1.0 assinado. Não testado em aparelho ainda. | Pedro instalar pelo Obtainium e testar. |
+| 2026-11-29 | Pedro testou a v0.1.0: importação e QR ok. v0.1.1: seletor de tema, confirmação de sair sem salvar, aviso de compra repetida (`Divisor.compraParecida`, 121 testes). | Pedro atualizar e testar. |
