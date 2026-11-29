@@ -43,6 +43,12 @@ import br.divisorcontas.core.EntradaInvalida
 import br.divisorcontas.core.Estado
 import br.divisorcontas.core.FormCompra
 import java.time.LocalDate
+import android.util.Log
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.snapshots.SnapshotStateList
+import androidx.compose.runtime.toMutableStateList
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -61,6 +67,43 @@ sealed interface Tela {
     data class NovaConta(val modeloId: String? = null) : Tela
     data class NovaCompra(val tabId: String, val rascunho: FormCompra? = null, val aviso: String? = null) : Tela
     data class EditarCompra(val tabId: String, val purchaseId: String) : Tela
+}
+
+const val LOG = "Divisor"
+
+// Cada tela vira um texto curto. O form de uma nota já lida não é guardado (volta a nova compra vazia).
+private fun codificar(tela: Tela): String = when (tela) {
+    Tela.Contas -> "contas"
+    Tela.Pessoas -> "pessoas"
+    Tela.Historico -> "historico"
+    is Tela.Conta -> "conta|${tela.tabId}"
+    is Tela.NovaConta -> "novaconta|${tela.modeloId.orEmpty()}"
+    is Tela.NovaCompra -> "novacompra|${tela.tabId}"
+    is Tela.EditarCompra -> "editar|${tela.tabId}|${tela.purchaseId}"
+}
+
+private fun decodificar(texto: String): Tela {
+    val partes = texto.split("|")
+    return when (partes[0]) {
+        "pessoas" -> Tela.Pessoas
+        "historico" -> Tela.Historico
+        "conta" -> Tela.Conta(partes[1])
+        "novaconta" -> Tela.NovaConta(partes[1].ifEmpty { null })
+        "novacompra" -> Tela.NovaCompra(partes[1])
+        "editar" -> Tela.EditarCompra(partes[1], partes[2])
+        else -> Tela.Contas
+    }
+}
+
+private val SalvarPilha = listSaver<SnapshotStateList<Tela>, String>(
+    save = { pilha -> pilha.map(::codificar) },
+    restore = { salvos -> salvos.map(::decodificar).toMutableStateList() },
+)
+
+// Nome curto da tela para o registro (sem os dados do form)
+private fun descrever(tela: Tela) = when (tela) {
+    is Tela.NovaCompra -> "NovaCompra(${tela.tabId}, nota=${tela.rascunho != null})"
+    else -> tela.toString()
 }
 
 // O que toda tela recebe: o estado atual e como agir sobre ele
@@ -93,7 +136,9 @@ fun App(divisor: Divisor) {
 
 @Composable
 private fun Navegacao(divisor: Divisor, tema: EscolhaTema, mudarTema: (EscolhaTema) -> Unit) {
-    val pilha = remember { mutableStateListOf<Tela>(Tela.Contas) }
+    // Salva a pilha: o Android (Samsung, com a câmera aberta) às vezes encerra o app para liberar memória,
+    // e na volta ele tem de reabrir na mesma tela para receber a foto
+    val pilha = rememberSaveable(saver = SalvarPilha) { mutableStateListOf<Tela>(Tela.Contas) }
     var estado by remember { mutableStateOf(divisor.estado) }
     var erro by remember { mutableStateOf<String?>(null) }
     val context = LocalContext.current
@@ -120,7 +165,14 @@ private fun Navegacao(divisor: Divisor, tema: EscolhaTema, mudarTema: (EscolhaTe
         mudarTema = mudarTema,
     )
 
-    BackHandler(enabled = pilha.size > 1) { ctx.voltar() }
+    BackHandler(enabled = pilha.size > 1) {
+        Log.i(LOG, "voltar do sistema")
+        ctx.voltar()
+    }
+
+    // Registro para depurar pelo cabo: adb logcat -s Divisor
+    LaunchedEffect(pilha.toList()) { Log.i(LOG, "telas: ${pilha.joinToString(" > ") { descrever(it) }}") }
+    LaunchedEffect(erro) { erro?.let { Log.i(LOG, "erro mostrado: $it") } }
 
     when (val tela = pilha.last()) {
         Tela.Contas, Tela.Pessoas, Tela.Historico -> TelaPrincipal(ctx, tela) { escolhida ->

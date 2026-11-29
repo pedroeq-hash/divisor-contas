@@ -1,6 +1,6 @@
 package br.divisorcontas
 
-import android.net.Uri
+import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -299,7 +299,6 @@ private fun LeitorNota(ctx: Contexto, tab: Tab) {
     var mostrarLink by remember { mutableStateOf(false) }
     var link by remember { mutableStateOf("") }
     var ocupado by remember { mutableStateOf(false) }
-    val foto = remember { mutableStateOf<Uri?>(null) }
 
     fun buscar(url: String) {
         if (!NfceReader.urlPermitida(url)) {
@@ -319,6 +318,8 @@ private fun LeitorNota(ctx: Contexto, tab: Tab) {
             }
             ocupado = false
             status = ""
+            resultado.exceptionOrNull()?.let { Log.w(LOG, "nota não lida", it) }
+                ?: Log.i(LOG, "nota lida: ${resultado.getOrNull()?.items?.size} itens")
             resultado.onSuccess { nota ->
                 val (rascunho, aviso) = Divisor.rascunhoDaNota(tab, nota, LocalDate.now())
                 ctx.trocar(Tela.NovaCompra(tab.id, rascunho, aviso))
@@ -328,13 +329,23 @@ private fun LeitorNota(ctx: Contexto, tab: Tab) {
         }
     }
 
+    // A foto vai sempre para o mesmo arquivo, então o caminho não depende de nada guardado na memória:
+    // se o Android fechar o app enquanto a câmera está aberta, a foto ainda é achada na volta.
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { tirou ->
-        val uri = foto.value
-        if (!tirou || uri == null) return@rememberLauncherForActivityResult
+        Log.i(LOG, "câmera voltou: tirou=$tirou")
+        if (!tirou) return@rememberLauncherForActivityResult
         ocupado = true
         status = "Lendo o QR..."
         escopo.launch {
-            val lido = withContext(Dispatchers.Default) { lerQrDaFoto(context, uri) }
+            val lido = withContext(Dispatchers.Default) {
+                try {
+                    lerQrDaFoto(context, uriDaFoto(context))
+                } catch (e: Exception) {
+                    Log.e(LOG, "erro ao ler a foto", e)
+                    null
+                }
+            }
+            Log.i(LOG, "QR lido: ${lido != null}")
             ocupado = false
             if (lido == null) {
                 status = "Não achei o QR na foto. Tente mais perto, com o QR inteiro e nítido, ou use \"Colar link\"."
@@ -351,7 +362,8 @@ private fun LeitorNota(ctx: Contexto, tab: Tab) {
             Sutil("O app preenche loja, data e itens pela NFC-e.")
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(enabled = !ocupado, modifier = Modifier.weight(1f), onClick = {
-                    foto.value = uriDaFoto(context).also { camera.launch(it) }
+                    Log.i(LOG, "abrindo a câmera")
+                    camera.launch(uriDaFoto(context))
                 }) { Text("Foto do QR") }
                 OutlinedButton(enabled = !ocupado, modifier = Modifier.weight(1f), onClick = { mostrarLink = true }) { Text("Colar link") }
             }

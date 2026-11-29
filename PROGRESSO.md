@@ -24,7 +24,7 @@ Acompanhamento do roteiro. Plano completo em
 
 - **Status:** em uso. App web (116 testes) e app Android v0.1.0 (118 testes no `:core`) publicados.
 - **Como usar:** web: `iniciar.bat` (ver `README.md`). Android: Obtainium com `https://github.com/pedroeq-hash/divisor-contas`.
-- **Próximo passo:** Pedro atualizar para v0.1.1 pelo Obtainium e testar tema e avisos.
+- **Próximo passo:** usar no dia a dia; bugs: conectar o celular no cabo e pedir para ler o logcat (tag `Divisor`).
 - **Testes com servidor:** usar `PORT=4600` e `DIVISOR_DATA` no scratchpad; a 4567 é o servidor real do Pedro.
 - **Bloqueios:** `rerun` não funciona no Ruby 4.0/Windows; usar `t` = `bundle exec rake test` na mão.
 
@@ -212,7 +212,8 @@ Toolchain e fluxo de release copiados do tv-facil (`C:\dev\android-tools`, chave
 - [ ] testar: importar `state.json` do PC e comparar saldos; compra manual; foto de QR real;
       editar/apagar compra; fechar conta; modo avião; tema escuro
 - [x] v0.1.1: tema (sistema/claro/escuro) no menu ⋮, aviso de sair sem salvar nos forms, aviso de nota já lançada (mesma loja, data e total)
-- [ ] atualizar para v0.1.1 pelo Obtainium sem perder dados
+- [x] atualizar por cima sem perder dados (v0.1.1 pelo Obtainium e v0.1.2 pelo adb)
+- [x] v0.1.2: foto do QR volta para a nova compra mesmo quando a Samsung encerra o app com a câmera aberta; registro com a tag `Divisor` para depurar pelo cabo
 - [ ] **Rever em 2027:** verificação de desenvolvedor do Google para sideload em celular
       certificado. Saída: conta gratuita de "distribuição limitada" registrando
       `br.divisorcontas` com a chave atual, ou instalar por ADB (ver nota do tv-facil)
@@ -267,3 +268,4 @@ Toolchain e fluxo de release copiados do tv-facil (`C:\dev\android-tools`, chave
 | 2026-11-28 | Rodada 3: redesenho de todas as telas (design no Artifact, depois no app), tema claro/escuro. 116 runs, 233 assertions. Incidente: um teste de fumaça caiu no servidor real (porta 4567) e criou 3 pessoas de teste; removidas pela rota de exclusão, dados conferidos. `PORT` agora é configurável. | Pedro reiniciar o `iniciar.bat` e testar no celular. |
 | 2026-11-29 | Rodada 4: app Android em Kotlin (porte do domínio e das regras com 118 testes, telas Compose, backup, NFC-e por QR). Repo público criado; `CLAUDE.md` e um nome real tirados do histórico (backup em `C:\codes\divisor-contas-antes-da-limpeza.bundle`). Release v0.1.0 assinado. Não testado em aparelho ainda. | Pedro instalar pelo Obtainium e testar. |
 | 2026-11-29 | Pedro testou a v0.1.0: importação e QR ok. v0.1.1: seletor de tema, confirmação de sair sem salvar, aviso de compra repetida (`Divisor.compraParecida`, 121 testes). | Pedro atualizar e testar. |
+| 2026-11-29 | Bug: depois da foto do QR o app voltava para Contas. Logcat mostrou o lmkd da Samsung encerrando o app com a câmera aberta. v0.1.2 salva a pilha de telas e acha a foto pelo caminho fixo; testado no celular derrubando o app com `am kill` durante a câmera (nota lida, 7 itens). | Usar; bugs pelo logcat. |
