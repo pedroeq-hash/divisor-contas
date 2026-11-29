@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- O QR das notas de Sergipe aponta para http://; o Android bloqueia http por padrão.
+     Libera só os domínios da Sefaz-SE (os mesmos que o NfceReader aceita). -->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">nfce.sefaz.se.gov.br</domain>
+        <domain includeSubdomains="false">www.nfce.se.gov.br</domain>
+        <domain includeSubdomains="false">nfce.se.gov.br</domain>
+    </domain-config>
+</network-security-config>

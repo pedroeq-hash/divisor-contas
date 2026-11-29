@@ -2,3 +2,5 @@
 /.bundle/
 /vendor/
 /.ruby-lsp/
+# Instrucoes locais do Claude Code (pessoais; o repo e publico)
+CLAUDE.md

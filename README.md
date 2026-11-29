@@ -66,12 +66,55 @@ anterior é copiada para `data/state.json.bak`. Para fazer backup, copie a pasta
 O endereço do celular depende do IP que o roteador dá ao PC e pode mudar. Se parar de
 abrir, confira o endereço na janela do `iniciar.bat`.
 
+## App Android (Obtainium)
+
+A pasta `android/` tem uma versão do app que roda sozinha no celular, sem o PC e sem
+Wi-Fi: as telas e as regras são as mesmas, e os dados ficam só no aparelho. As duas
+versões não sincronizam.
+
+Instalar:
+
+1. Instale o [Obtainium](https://github.com/ImranR98/Obtainium) no celular.
+2. Em "Adicionar app", cole `https://github.com/pedroeq-hash/divisor-contas`.
+3. Permita "instalar apps desconhecidos" para o Obtainium quando o Android pedir.
+
+O Obtainium avisa quando sai versão nova. Atualizar mantém os dados.
+
+Para levar os dados do PC para o celular, copie `data/state.json` para o celular e,
+no app, use o menu "⋮" de qualquer tela principal, "Importar backup". O mesmo menu tem
+"Exportar backup". Desinstalar o app apaga os dados, então exporte antes.
+
+A leitura da nota funciona igual à do app web: "Foto do QR" abre a câmera do celular,
+e a busca na Sefaz precisa de internet. O resto funciona offline.
+
+### Publicar uma versão
+
+No PowerShell, na raiz do projeto:
+
+```powershell
+. .\ferramentas\env.ps1
+cd android
+.\gradlew :core:test :app:assembleRelease
+gh release create v0.1.1 app\build\outputs\apk\release\app-release.apk --title "v0.1.1"
+```
+
+Antes, suba `versionCode` (+1) e `versionName` em `android/app/build.gradle.kts`.
+Sem isso o Android recusa a atualização.
+
+A chave de assinatura fica em `C:\dev\chaves\divisor.jks` e `divisor.properties`,
+fora do repositório. Guarde uma cópia em lugar seguro: sem ela não dá para publicar
+atualização, e trocar de chave obriga a desinstalar o app (e perder os dados).
+
 ## Desenvolvimento
 
 ```
 bundle install
 bundle exec rake test
 ```
+
+O app Android: `. .\ferramentas\env.ps1`, depois `cd android` e `.\gradlew :core:test`.
+O domínio em Kotlin (`android/core`) é o porte de `lib/` e das regras do `app.rb`, com
+os mesmos testes; as telas (Compose) ficam em `android/app`.
 
 O código do domínio está em `lib/` (`Money`, `Person`, `Item`, `Purchase`, `Ledger`,
 `Transfer`, `Settlement`, `Tab`, `JsonStore`, `NfceReader`), a parte web em `app.rb`
