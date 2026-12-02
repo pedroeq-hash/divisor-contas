@@ -7,6 +7,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -338,7 +340,8 @@ fun confirmarSaida(ctx: Contexto, alterado: Boolean): () -> Unit {
 @Composable
 fun Conteudo(margens: PaddingValues, conteudo: @Composable ColumnScope.() -> Unit) {
     Column(
-        Modifier.padding(margens).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
+        // Com edge-to-edge o adjustResize não encolhe a tela; o imePadding desconta o teclado
+        Modifier.padding(margens).consumeWindowInsets(margens).imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
         content = conteudo,
     )
 }

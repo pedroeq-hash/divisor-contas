@@ -36,6 +36,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import android.content.Intent
+import androidx.compose.material.icons.filled.Share
+import br.divisorcontas.core.Divisor
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -90,6 +94,16 @@ fun TelaConta(ctx: Contexto, tabId: String) {
                             }
                         }
                     }
+                }
+                val context = LocalContext.current
+                TextButton(onClick = {
+                    // Abre a folha de compartilhar do Android: WhatsApp, copiar, etc.
+                    val envio = Intent(Intent.ACTION_SEND).setType("text/plain")
+                        .putExtra(Intent.EXTRA_TEXT, Divisor.textoTransferencias(tab))
+                    context.startActivity(Intent.createChooser(envio, "Enviar transferências"))
+                }, modifier = Modifier.align(Alignment.End)) {
+                    Icon(Icons.Filled.Share, null)
+                    Text("Enviar", modifier = Modifier.padding(start = 8.dp))
                 }
             }
 

@@ -22,7 +22,7 @@ Acompanhamento do roteiro. Plano completo em
 
 ## Agora
 
-- **Status:** em uso. App web (116 testes) e app Android v0.1.0 (118 testes no `:core`) publicados.
+- **Status:** em uso. App web (116 testes) e app Android v0.1.3 (122 testes no `:core`) publicados.
 - **Como usar:** web: `iniciar.bat` (ver `README.md`). Android: Obtainium com `https://github.com/pedroeq-hash/divisor-contas`.
 - **Próximo passo:** usar no dia a dia; bugs: conectar o celular no cabo e pedir para ler o logcat (tag `Divisor`).
 - **Testes com servidor:** usar `PORT=4600` e `DIVISOR_DATA` no scratchpad; a 4567 é o servidor real do Pedro.
@@ -269,3 +269,4 @@ Toolchain e fluxo de release copiados do tv-facil (`C:\dev\android-tools`, chave
 | 2026-11-29 | Rodada 4: app Android em Kotlin (porte do domínio e das regras com 118 testes, telas Compose, backup, NFC-e por QR). Repo público criado; `CLAUDE.md` e um nome real tirados do histórico (backup em `C:\codes\divisor-contas-antes-da-limpeza.bundle`). Release v0.1.0 assinado. Não testado em aparelho ainda. | Pedro instalar pelo Obtainium e testar. |
 | 2026-11-29 | Pedro testou a v0.1.0: importação e QR ok. v0.1.1: seletor de tema, confirmação de sair sem salvar, aviso de compra repetida (`Divisor.compraParecida`, 121 testes). | Pedro atualizar e testar. |
 | 2026-11-29 | Bug: depois da foto do QR o app voltava para Contas. Logcat mostrou o lmkd da Samsung encerrando o app com a câmera aberta. v0.1.2 salva a pilha de telas e acha a foto pelo caminho fixo; testado no celular derrubando o app com `am kill` durante a câmera (nota lida, 7 itens). | Usar; bugs pelo logcat. |
+| 2026-12-02 | v0.1.3: teclado não tampa mais o campo (`imePadding` no `Conteudo`) e botão Enviar nas transferências (folha de compartilhar do Android, texto em `Divisor.textoTransferencias`, 122 testes). Só no Android; não testado no aparelho. | Pedro atualizar e testar teclado e envio. |

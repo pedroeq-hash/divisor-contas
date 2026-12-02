@@ -205,6 +205,12 @@ class DivisorTest {
         assertEquals("Tudo quite", Divisor.resumo(divisor.tab(casa.id)!!))
     }
 
+    @Test fun textoDasTransferenciasParaMandarNoGrupo() {
+        val (casa, ana, bia) = casaComAnaEBia()
+        divisor.addPurchase(casa.id, form(ana, linha("Pizza", "10", ana, bia)))
+        assertEquals("Conta Casa: para quitar\n• Bia paga R$ 5,00 a Ana", Divisor.textoTransferencias(divisor.tab(casa.id)!!))
+    }
+
     @Test fun rascunhoDaNotaPreencheItensEAvisaDesconto() {
         val (casa, ana, bia) = casaComAnaEBia()
         val nota = NfceReader.Nota(store = "Mercado", date = LocalDate.of(2026, 11, 26),

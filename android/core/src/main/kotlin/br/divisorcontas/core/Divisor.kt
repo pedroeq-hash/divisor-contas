@@ -141,6 +141,11 @@ class Divisor(
             }
         }
 
+        // Texto para colar no WhatsApp do grupo
+        fun textoTransferencias(tab: Tab) =
+            (listOf("Conta ${tab.name}: para quitar") + tab.transfers().map { "• ${it.from} paga ${it.amount} a ${it.to}" })
+                .joinToString("\n")
+
         // Compra já lançada com a mesma loja, data e total (ex.: o mesmo QR lido duas vezes).
         // Form com valor que não dá para ler fica para a validação normal do lançamento.
         fun compraParecida(tab: Tab, form: FormCompra): Purchase? {
