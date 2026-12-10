@@ -22,7 +22,7 @@ Acompanhamento do roteiro. Plano completo em
 
 ## Agora
 
-- **Status:** em uso. App web (116 testes) e app Android v0.1.3 (122 testes no `:core`) publicados.
+- **Status:** em uso. App web (117 testes) e app Android publicados; v0.1.4 (124 testes no `:core`) publicada.
 - **Como usar:** web: `iniciar.bat` (ver `README.md`). Android: Obtainium com `https://github.com/pedroeq-hash/divisor-contas`.
 - **Próximo passo:** usar no dia a dia; bugs: conectar o celular no cabo e pedir para ler o logcat (tag `Divisor`).
 - **Testes com servidor:** usar `PORT=4600` e `DIVISOR_DATA` no scratchpad; a 4567 é o servidor real do Pedro.
@@ -270,3 +270,4 @@ Toolchain e fluxo de release copiados do tv-facil (`C:\dev\android-tools`, chave
 | 2026-11-29 | Pedro testou a v0.1.0: importação e QR ok. v0.1.1: seletor de tema, confirmação de sair sem salvar, aviso de compra repetida (`Divisor.compraParecida`, 121 testes). | Pedro atualizar e testar. |
 | 2026-11-29 | Bug: depois da foto do QR o app voltava para Contas. Logcat mostrou o lmkd da Samsung encerrando o app com a câmera aberta. v0.1.2 salva a pilha de telas e acha a foto pelo caminho fixo; testado no celular derrubando o app com `am kill` durante a câmera (nota lida, 7 itens). | Usar; bugs pelo logcat. |
 | 2026-12-02 | v0.1.3: teclado não tampa mais o campo (`imePadding` no `Conteudo`) e botão Enviar nas transferências (folha de compartilhar do Android, texto em `Divisor.textoTransferencias`, 122 testes). Só no Android; não testado no aparelho. | Pedro atualizar e testar teclado e envio. |
+| 2026-12-10 | QR parou (`SSLHandshake`): a Sefaz-SE passou a redirecionar `http://www.nfce.se.gov.br` para o mesmo host em HTTPS com certificado autoassinado (FortiWEB) antes de `nfce.sefaz.se.gov.br`. `enderecoDireto`/`endereco_direto` vai direto ao host final, nos dois lados; testado contra a Sefaz real pelo Ruby. Campo de valor no Android preenche da direita para a esquerda (`Divisor.digitarValor`, dígitos = centavos). 117 testes Ruby, 124 no `:core`. Release v0.1.4 publicado. | Pedro atualizar e testar QR e campo de valor. |

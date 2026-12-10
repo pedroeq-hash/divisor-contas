@@ -48,7 +48,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import br.divisorcontas.core.Divisor
 import br.divisorcontas.core.EntradaInvalida
@@ -212,8 +214,10 @@ private fun FormularioCompra(
                         Row(Modifier.padding(end = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             OutlinedTextField(item.descricao, { item.descricao = it }, placeholder = { Text("Descrição") },
                                 modifier = Modifier.weight(1.6f))
-                            OutlinedTextField(item.valor, { item.valor = it }, placeholder = { Text("R$ 0,00") }, singleLine = true,
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
+                            // Preenche da direita para a esquerda (dígitos = centavos), cursor sempre no fim
+                            OutlinedTextField(TextFieldValue(item.valor, TextRange(item.valor.length)),
+                                { item.valor = Divisor.digitarValor(it.text) }, placeholder = { Text("R$ 0,00") }, singleLine = true,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f))
                         }
                         FlowRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             tab.members.forEach { m ->

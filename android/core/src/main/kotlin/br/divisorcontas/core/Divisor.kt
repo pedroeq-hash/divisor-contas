@@ -119,6 +119,13 @@ class Divisor(
     }
 
     companion object {
+        // Campo de valor que preenche da direita para a esquerda: os dígitos digitados são
+        // centavos ("25" → "R$ 0,25"). Recebe o texto do campo depois da tecla.
+        fun digitarValor(texto: String): String {
+            val digitos = texto.filter(Char::isDigit).trimStart('0').take(10)
+            return if (digitos.isEmpty()) "" else Money(digitos.toLong()).toString()
+        }
+
         // Aceita "12", "12,5", "12,50", "12.50", "R$ 1.234,56"
         fun parseValor(texto: String): Money {
             var limpo = texto.replace(Regex("""R\$|\s"""), "")

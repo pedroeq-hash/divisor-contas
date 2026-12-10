@@ -52,6 +52,17 @@ class NfceReaderTest {
         assertFalse(NfceReader.urlPermitida("lixo"))
     }
 
+    // www.nfce.se.gov.br passou a servir HTTPS com certificado autoassinado antes de
+    // redirecionar; o Android recusa (SSLHandshake). Vai direto ao host final.
+    @Test fun enderecoDiretoVaiParaOHostComCertificadoValido() {
+        assertEquals("https://nfce.sefaz.se.gov.br/portal/consultarNFCe.jsp?p=28%7C2%7C1",
+            NfceReader.enderecoDireto("http://www.nfce.se.gov.br/portal/consultarNFCe.jsp?p=28|2|1"))
+        assertEquals("https://nfce.sefaz.se.gov.br/portal/consultarNFCe.jsp?p=1",
+            NfceReader.enderecoDireto("http://nfce.se.gov.br/portal/consultarNFCe.jsp?p=1"))
+        assertEquals("https://nfce.sefaz.se.gov.br/portal/consultarNFCe.jsp?p=1",
+            NfceReader.enderecoDireto(" http://nfce.sefaz.se.gov.br/portal/consultarNFCe.jsp?p=1 "))
+    }
+
     @Test fun fetchRecusaOutroSiteSemConectar() {
         assertFailsWith<NfceReader.Erro> { NfceReader.fetch("https://exemplo.com/x") }
     }

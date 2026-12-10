@@ -46,4 +46,15 @@ class NfceReaderTest < Minitest::Test
     refute NfceReader.url_permitida?("file:///c:/windows/win.ini")
     refute NfceReader.url_permitida?("lixo")
   end
+
+  # www.nfce.se.gov.br passou a servir HTTPS com certificado autoassinado antes de
+  # redirecionar. Vai direto ao host final, que tem certificado válido.
+  def test_endereco_direto_vai_para_o_host_com_certificado_valido
+    assert_equal "https://nfce.sefaz.se.gov.br/portal/consultarNFCe.jsp?p=28%7C2%7C1",
+                 NfceReader.endereco_direto("http://www.nfce.se.gov.br/portal/consultarNFCe.jsp?p=28|2|1")
+    assert_equal "https://nfce.sefaz.se.gov.br/portal/consultarNFCe.jsp?p=1",
+                 NfceReader.endereco_direto("http://nfce.se.gov.br/portal/consultarNFCe.jsp?p=1")
+    assert_equal "https://nfce.sefaz.se.gov.br/portal/consultarNFCe.jsp?p=1",
+                 NfceReader.endereco_direto(" http://nfce.sefaz.se.gov.br/portal/consultarNFCe.jsp?p=1 ")
+  end
 end

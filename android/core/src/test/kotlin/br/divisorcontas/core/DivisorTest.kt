@@ -196,6 +196,19 @@ class DivisorTest {
         assertFailsWith<EntradaInvalida> { Divisor.parseValor("1,2,3") }
     }
 
+    // Campo de valor preenche da direita para a esquerda: os dígitos são centavos
+    @Test fun digitarValorTrataOsDigitosComoCentavos() {
+        assertEquals("R$ 0,02", Divisor.digitarValor("2"))
+        assertEquals("R$ 0,25", Divisor.digitarValor("R$ 0,025"))
+        assertEquals("R$ 2,50", Divisor.digitarValor("R$ 0,250"))
+        assertEquals("R$ 1234,56", Divisor.digitarValor("R$ 123,456"))
+        assertEquals("R$ 0,02", Divisor.digitarValor("R$ 0,2"))  // apagou um dígito
+        assertEquals("", Divisor.digitarValor("R$ 0,0"))
+        assertEquals("", Divisor.digitarValor(""))
+        assertEquals("R$ 99999999,99", Divisor.digitarValor("R$ 99999999,999"))  // ignora o 11º dígito
+        assertEquals(Money(25), Divisor.parseValor(Divisor.digitarValor("25")))
+    }
+
     @Test fun resumoDaConta() {
         val (casa, ana, bia) = casaComAnaEBia()
         assertEquals("Nenhuma compra ainda", Divisor.resumo(divisor.tab(casa.id)!!))

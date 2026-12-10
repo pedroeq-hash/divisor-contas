@@ -20,11 +20,19 @@ class NfceReader
     false
   end
 
+  # O QR aponta para http://www.nfce.se.gov.br, que redireciona para o mesmo host em
+  # HTTPS com certificado autoassinado e só então para nfce.sefaz.se.gov.br.
+  # Vai direto ao último, que tem certificado válido.
+  def self.endereco_direto(url)
+    uri = URI.parse(url.to_s.strip.gsub("|", "%7C"))
+    "https://nfce.sefaz.se.gov.br#{uri.path}#{"?#{uri.query}" if uri.query}"
+  end
+
   # Busca a página; segue até 3 redirecionamentos, sempre dentro dos HOSTS
   def self.fetch(url, redirecionamentos: 3)
     raise Erro, "Este link não é de uma NFC-e de Sergipe." unless url_permitida?(url)
 
-    uri = URI.parse(url.strip.gsub("|", "%7C"))
+    uri = URI.parse(endereco_direto(url))
     resposta = Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == "https",
                                open_timeout: 10, read_timeout: 15) do |http|
       http.get(uri.request_uri, "User-Agent" => "Mozilla/5.0 (divisor-contas)")

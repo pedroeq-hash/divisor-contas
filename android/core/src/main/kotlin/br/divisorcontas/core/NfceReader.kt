@@ -30,10 +30,18 @@ object NfceReader {
         false
     }
 
+    // O QR aponta para http://www.nfce.se.gov.br, que redireciona para o mesmo host em
+    // HTTPS com certificado autoassinado (o Android recusa) e só então para
+    // nfce.sefaz.se.gov.br. Vai direto ao último, que tem certificado válido.
+    fun enderecoDireto(url: String): String {
+        val u = uri(url)
+        return "https://nfce.sefaz.se.gov.br${u.rawPath.orEmpty()}" + (u.rawQuery?.let { "?$it" } ?: "")
+    }
+
     // Busca a página; segue até 3 redirecionamentos, sempre dentro dos HOSTS
     fun fetch(url: String, redirecionamentos: Int = 3): String {
         if (!urlPermitida(url)) throw Erro("Este link não é de uma NFC-e de Sergipe.")
-        val conexao = uri(url).toURL().openConnection() as HttpURLConnection
+        val conexao = URI(enderecoDireto(url)).toURL().openConnection() as HttpURLConnection
         try {
             conexao.instanceFollowRedirects = false
             conexao.connectTimeout = 10_000
