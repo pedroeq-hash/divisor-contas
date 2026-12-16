@@ -68,7 +68,11 @@ object NfceReader {
         val texto = decodificar(html)
         val itens = Regex("""<tr id="Item \+ \d+">(.*?)</tr>""", RegexOption.DOT_MATCHES_ALL)
             .findAll(texto).map { itemDe(it.groupValues[1]) }.toList()
-        if (itens.isEmpty()) throw Erro("Não achei itens nesta página.")
+        if (itens.isEmpty()) {
+            // Nota recém-emitida ou QR inválido: a Sefaz responde uma página só com o aviso
+            val aviso = Regex("""<div class="avisoErro">(.*?)</div>""", RegexOption.DOT_MATCHES_ALL).find(texto)?.groupValues?.get(1)?.trim()
+            throw Erro(if (aviso != null) "A Sefaz diz: $aviso" else "Não achei itens nesta página.")
+        }
 
         return Nota(
             store = Regex("""class="txtTopo">([^<]*)<""").find(texto)?.groupValues?.get(1)?.trim(),

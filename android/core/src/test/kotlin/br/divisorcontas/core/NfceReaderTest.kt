@@ -40,7 +40,14 @@ class NfceReaderTest {
     }
 
     @Test fun htmlSemItensLevanta() {
-        assertFailsWith<NfceReader.Erro> { NfceReader.parse("<html><body>Nota não encontrada</body></html>") }
+        val erro = assertFailsWith<NfceReader.Erro> { NfceReader.parse("<html><body>Nota não encontrada</body></html>") }
+        assertEquals("Não achei itens nesta página.", erro.message)
+    }
+
+    @Test fun paginaDeAvisoMostraOAvisoDaSefaz() {
+        val html = "<BODY oncontextmenu=\"return false;\">\n<div class=\"avisoErro\">QR Code INV&Aacute;LIDO!</div>\n</BODY>"
+        val erro = assertFailsWith<NfceReader.Erro> { NfceReader.parse(html) }
+        assertEquals("A Sefaz diz: QR Code INVÁLIDO!", erro.message)
     }
 
     @Test fun aceitaSoUrlsDaSefazSe() {

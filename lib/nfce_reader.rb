@@ -54,7 +54,11 @@ class NfceReader
   def self.parse(html)
     texto = decodificar(html)
     itens = texto.scan(%r{<tr id="Item \+ \d+">(.*?)</tr>}m).map { |(linha)| item_de(linha) }
-    raise Erro, "Não achei itens nesta página." if itens.empty?
+    if itens.empty?
+      # Nota recém-emitida ou QR inválido: a Sefaz responde uma página só com o aviso
+      aviso = texto[%r{<div class="avisoErro">(.*?)</div>}m, 1]&.strip
+      raise Erro, aviso ? "A Sefaz diz: #{aviso}" : "Não achei itens nesta página."
+    end
 
     {
       store: texto[/class="txtTopo">([^<]*)</, 1]&.strip,

@@ -35,7 +35,14 @@ class NfceReaderTest < Minitest::Test
   end
 
   def test_html_sem_itens_levanta
-    assert_raises(NfceReader::Erro) { NfceReader.parse("<html><body>Nota não encontrada</body></html>") }
+    erro = assert_raises(NfceReader::Erro) { NfceReader.parse("<html><body>Nota não encontrada</body></html>") }
+    assert_equal "Não achei itens nesta página.", erro.message
+  end
+
+  def test_pagina_de_aviso_mostra_o_aviso_da_sefaz
+    html = %(<BODY oncontextmenu="return false;">\n<div class="avisoErro">QR Code INV&Aacute;LIDO!</div>\n</BODY>)
+    erro = assert_raises(NfceReader::Erro) { NfceReader.parse(html) }
+    assert_equal "A Sefaz diz: QR Code INVÁLIDO!", erro.message
   end
 
   def test_aceita_so_urls_da_sefaz_se
